@@ -118,15 +118,15 @@ test.describe('the order of cards in a column', () => {
 		await open(page)
 		const target = (await titlesIn(page, 'In progress'))[0]
 
-		await cardIn(page, 'Planned', 'Add the dark theme').dragTo(cardIn(page, 'In progress', target))
+		await cardIn(page, 'Planned', 'Biometric sign-in').dragTo(cardIn(page, 'In progress', target))
 
-		await expect.poll(() => titlesIn(page, 'In progress')).toContain('Add the dark theme')
-		expect((await titlesIn(page, 'In progress'))[0]).toBe('Add the dark theme')
-		expect(await titlesIn(page, 'Planned')).not.toContain('Add the dark theme')
+		await expect.poll(() => titlesIn(page, 'In progress')).toContain('Biometric sign-in')
+		expect((await titlesIn(page, 'In progress'))[0]).toBe('Biometric sign-in')
+		expect(await titlesIn(page, 'Planned')).not.toContain('Biometric sign-in')
 
 		await reload(page)
-		expect((await titlesIn(page, 'In progress'))[0]).toBe('Add the dark theme')
-		expect(await note(page, 'tasks/mobile/Add the dark theme.md')).toMatch(/^status: "?In progress"?$/m)
+		expect((await titlesIn(page, 'In progress'))[0]).toBe('Biometric sign-in')
+		expect(await note(page, 'tasks/mobile/Biometric sign-in.md')).toMatch(/^status: "?In progress"?$/m)
 	})
 
 	test('a card dropped on the empty part of a column still only changes its status', async ({ page }) => {
