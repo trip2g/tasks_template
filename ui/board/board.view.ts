@@ -731,6 +731,8 @@ namespace $.$$ {
 				busy: false,
 				error: '',
 			})
+
+			this.Editor_title().focused(true)
 		}
 
 		override editor_heading() {

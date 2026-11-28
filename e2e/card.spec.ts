@@ -110,6 +110,26 @@ test.describe('the edit-card modal', () => {
 		await expect(editor(page).locator('[trip2gtasks_board_editor_description] [mol_textarea_edit]')).toHaveValue(/Details are kept in the task note\./)
 	})
 
+	test('the title is focused on open, so Escape closes it at once', async ({ page }) => {
+		await open(page)
+		await openEditor(page)
+		await expect(editor(page).locator('[trip2gtasks_board_editor_title]')).toBeFocused()
+
+		await page.keyboard.press('Escape')
+
+		await expect(editor(page)).toHaveCount(0)
+	})
+
+	test('a click on the empty part of the sheet keeps Escape working', async ({ page }) => {
+		await open(page)
+		await openEditor(page)
+
+		await editor(page).locator('[trip2gtasks_board_editor_head]').click()
+		await page.keyboard.press('Escape')
+
+		await expect(editor(page)).toHaveCount(0)
+	})
+
 	test('Escape and the cancel button close it without saving', async ({ page }) => {
 		await open(page)
 		await openEditor(page)

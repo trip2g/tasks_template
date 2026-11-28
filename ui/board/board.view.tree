@@ -151,6 +151,8 @@ $trip2gtasks_board $mol_book2
 				event *
 					click? <=> editor_close? null
 			<= Editor_sheet $mol_view
+				attr *
+					tabindex \-1
 				sub /
 					<= Editor_head $mol_view
 						sub /
