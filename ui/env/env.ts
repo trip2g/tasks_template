@@ -81,7 +81,7 @@ namespace $ {
 	Object.assign($, {
 		$mol_lights(this: $, next?: boolean) {
 			if (next !== undefined) this.$mol_state_local.value('$mol_lights', next)
-			return this.$mol_state_local.value<boolean>('$mol_lights') ?? false
+			return this.$mol_state_local.value<boolean>('$mol_lights') ?? this.$mol_media.match('(prefers-color-scheme: light)')
 		},
 	})
 
