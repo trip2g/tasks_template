@@ -19,10 +19,12 @@
             "blocked": false,
             "overdue": false
          },
+         "order": "",
          "overdue": false,
          "owner": "Leo",
          "path": "tasks/website/Choose a font pair.md",
          "permalink": "/tasks/website/choose_a_font_pair",
+         "priority": "",
          "project": "Website",
          "status": "Done",
          "title": "Choose a font pair"
@@ -38,10 +40,12 @@
             "blocked": false,
             "overdue": false
          },
+         "order": "",
          "overdue": false,
          "owner": "Maya",
          "path": "tasks/website/Collect testimonials.md",
          "permalink": "/tasks/website/collect_testimonials",
+         "priority": "",
          "project": "Website",
          "status": "Inbox",
          "title": "Collect testimonials"
@@ -57,10 +61,12 @@
             "blocked": false,
             "overdue": false
          },
+         "order": "",
          "overdue": false,
          "owner": "Maya",
          "path": "tasks/website/Draft the pricing page.md",
          "permalink": "/tasks/website/draft_the_pricing_page",
+         "priority": "",
          "project": "Website",
          "status": "In progress",
          "title": "Draft the pricing page"
@@ -76,10 +82,12 @@
             "blocked": false,
             "overdue": true
          },
+         "order": "",
          "overdue": true,
          "owner": "",
          "path": "tasks/website/Fix the contact form on mobile.md",
          "permalink": "/tasks/website/fix_the_contact_form_on_mobile",
+         "priority": "",
          "project": "Website",
          "status": "Planned",
          "title": "Fix the contact form on mobile"
@@ -95,10 +103,12 @@
             "blocked": false,
             "overdue": false
          },
+         "order": "",
          "overdue": false,
          "owner": "Leo",
          "path": "tasks/website/Move the blog to the new domain.md",
          "permalink": "/tasks/website/move_the_blog_to_the_new_domain",
+         "priority": "",
          "project": "Website",
          "status": "Planned",
          "title": "Move the blog to the new domain"
@@ -114,10 +124,12 @@
             "blocked": false,
             "overdue": false
          },
+         "order": "",
          "overdue": false,
          "owner": "Maya",
          "path": "tasks/website/Publish the accessibility statement.md",
          "permalink": "/tasks/website/publish_the_accessibility_statement",
+         "priority": "",
          "project": "Website",
          "status": "Done",
          "title": "Publish the accessibility statement"
@@ -133,10 +145,12 @@
             "blocked": true,
             "overdue": true
          },
+         "order": "",
          "overdue": true,
          "owner": "Leo",
          "path": "tasks/website/Replace the hero photo.md",
          "permalink": "/tasks/website/replace_the_hero_photo",
+         "priority": "",
          "project": "Website",
          "status": "Blocked",
          "title": "Replace the hero photo"

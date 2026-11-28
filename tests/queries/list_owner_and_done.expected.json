@@ -18,10 +18,12 @@
             "blocked": false,
             "overdue": true
          },
+         "order": "",
          "overdue": true,
          "owner": "Maya, Leo",
          "path": "tasks/a.md",
          "permalink": "/tasks/a",
+         "priority": "",
          "project": "",
          "status": "Doing",
          "title": "Pair on the checkout"
@@ -37,10 +39,12 @@
             "blocked": false,
             "overdue": false
          },
+         "order": "",
          "overdue": false,
          "owner": "Leo",
          "path": "tasks/b.md",
          "permalink": "/tasks/b",
+         "priority": "",
          "project": "",
          "status": "Dropped",
          "title": "Old idea"

@@ -24,6 +24,11 @@ namespace $ {
 			$mol_assert_equal($trip2gtasks_frontmatter_value('status: Done\n', 'status'), null)
 		},
 
+		'splits a note into its frontmatter block and its body'() {
+			$mol_assert_equal($trip2gtasks_frontmatter_split('---\ntitle: x\n---\n# x\n\ntext\n'), { head: '---\ntitle: x\n---\n', body: '# x\n\ntext\n' })
+			$mol_assert_equal($trip2gtasks_frontmatter_split('no block\n'), { head: '', body: 'no block\n' })
+		},
+
 	})
 
 }

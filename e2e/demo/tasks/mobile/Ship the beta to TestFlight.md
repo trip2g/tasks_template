@@ -3,6 +3,7 @@ title: "Ship the beta to TestFlight"
 type: task
 project: "Mobile app"
 status: "In progress"
+priority: high
 owner: "Priya"
 due: 2026-10-30
 disposition: active
