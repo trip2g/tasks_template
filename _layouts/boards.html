@@ -38,6 +38,23 @@
         + '<meta name="viewport" content="width=device-width, initial-scale=1"></head>'
         + '<body style="margin:0;height:100vh"><div mol_view_root="' + data.root + '" style="height:100vh"></div>'
         + '<script src="' + bundle + '"><\/script></body></html>'
+      var frame = document.getElementById('tasks-frame')
+      var corner = document.querySelector('.tasks-corner')
+      function dismiss() {
+        var active = document.activeElement
+        if (active && active !== document.body && active !== frame && typeof active.blur === 'function') active.blur()
+        var selection = window.$mol_view_selection
+        if (selection) selection.focused([document.body], 'notify')
+        var pop = corner.querySelector('[mol_pop_over]')
+        if (pop) pop.dispatchEvent(new MouseEvent('mouseleave'))
+      }
+      function watch(doc) {
+        doc.addEventListener('pointerdown', dismiss, true)
+        doc.addEventListener('keydown', function (event) { if (event.key === 'Escape') dismiss() }, true)
+      }
+      frame.addEventListener('load', function () { watch(frame.contentDocument) })
+      document.addEventListener('pointerdown', function (event) { if (!corner.contains(event.target)) dismiss() }, true)
+      document.addEventListener('keydown', function (event) { if (event.key === 'Escape') dismiss() }, true)
     })()
   </script>
 </body>
