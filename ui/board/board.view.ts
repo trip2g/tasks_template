@@ -170,16 +170,30 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		placed(next?: Record<string, Move>) {
+			return next ?? {}
+		}
+
+		@$mol_mem
 		cards() {
 			const moves = this.moves()
+			const placed = this.placed()
 
 			const { done_column, today } = this.board()
 
-			return this.board().tasks.map(card => {
+			return this.board().tasks.map(original => {
+				let card = original
+
 				const move = moves[card.path]
-				if (!move || move.from !== card.status) return card
-				const done = move.to === done_column ? today : move.from === done_column ? '' : card.done
-				return { ...card, status: move.to, done }
+				if (move && move.from === card.status) {
+					const done = move.to === done_column ? today : move.from === done_column ? '' : card.done
+					card = { ...card, status: move.to, done }
+				}
+
+				const place = placed[card.path]
+				if (place && place.from === (original.order ?? '')) card = { ...card, order: place.to }
+
+				return card
 			})
 		}
 
@@ -298,16 +312,26 @@ namespace $.$$ {
 			return key === outside ? this.outside_label() : key
 		}
 
-		@$mol_mem_key
-		column_cards(key: string) {
-			const columns = this.columns()
-			const cards = this.visible().filter(card => key === outside ? !columns.includes(card.status) : card.status === key)
+		order_of(card: $trip2gtasks_board_card) {
+			const value = Number(card.order)
+			return card.order && Number.isFinite(value) ? value : Number.POSITIVE_INFINITY
+		}
 
-			return cards.sort((a, b) => {
+		sorted(cards: $trip2gtasks_board_card[]) {
+			return [...cards].sort((a, b) => {
+				const order = this.order_of(a)
+				const other = this.order_of(b)
+				if (order !== other) return order < other ? -1 : 1
 				if (a.overdue !== b.overdue) return a.overdue ? -1 : 1
 				const due = (a.due_date ? a.due : '9999') .localeCompare(b.due_date ? b.due : '9999')
 				return due || a.title.localeCompare(b.title)
 			})
+		}
+
+		@$mol_mem_key
+		column_cards(key: string) {
+			const columns = this.columns()
+			return this.sorted(this.visible().filter(card => key === outside ? !columns.includes(card.status) : card.status === key))
 		}
 
 		finished_on(card: $trip2gtasks_board_card) {
@@ -345,12 +369,14 @@ namespace $.$$ {
 			const rows: $mol_view[] = [this.Column_head(key)]
 
 			if (!recent.length && !older.length) rows.push(this.Column_empty(key))
-			rows.push(...recent.map(card => this.Card(card.path)))
+			rows.push(...recent.map(card => this.Card_slot(card.path)))
 
 			if (older.length) {
 				rows.push(this.Older(key))
-				if (this.older_shown(key)) rows.push(...older.map(card => this.Card(card.path)))
+				if (this.older_shown(key)) rows.push(...older.map(card => this.Card_slot(card.path)))
 			}
+
+			if (this.editable() && key !== outside) rows.push(this.Add(key))
 
 			return rows
 		}
@@ -508,6 +534,142 @@ namespace $.$$ {
 			} catch (error) {
 				if ($mol_promise_like(error)) $mol_fail_hidden(error)
 				this.forget(path)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
+		}
+
+		override card_receive(target: string, dragged?: string) {
+			if (dragged) $mol_wire_async(this).place(dragged, target)
+			return null
+		}
+
+		place(path: string, before: string) {
+			const dragged = this.board().tasks.find(task => task.path === path)
+			const target = this.card_map().get(before)
+			if (!dragged || !target || path === before) return
+
+			const status = target.status
+			const siblings = this.sorted(this.cards().filter(card => card.status === status && card.disposition !== 'cancelled' && card.path !== path))
+			const index = siblings.findIndex(card => card.path === before)
+			const line = [...siblings.slice(0, index), dragged, ...siblings.slice(index)]
+
+			const orders = line.map((card, position) => ({ card, order: String((position + 1) * 10) }))
+			const changed = orders.filter(({ card, order }) => card.path === path || order !== (card.order ?? ''))
+
+			this.notice(null)
+
+			const placed = { ...this.placed() }
+			for (const { card, order } of changed) placed[card.path] = { from: card.order ?? '', to: order }
+			this.placed(placed)
+			if (dragged.status !== status) this.moves({ ...this.moves(), [path]: { from: dragged.status, to: status } })
+
+			try {
+				const note = $trip2gtasks_board_read({ paths: [path] }, { revalidate: false }).notePaths[0]
+				if (!note) throw new Error(path)
+
+				if (($trip2gtasks_frontmatter_value(note.content, 'status') ?? '') !== dragged.status) return this.conflict(path)
+
+				const { done_column, today } = this.board()
+				const moved = dragged.status === status ? { set: {}, unset: [] } : $trip2gtasks_board_status_meta(dragged.status, status, done_column, today)
+
+				const changes = changed.map(({ card, order }) => {
+					if (card.path !== path) return { meta: { path: card.path, set: { order: Number(order) } } }
+					return { meta: { path, set: { ...moved.set, order: Number(order) }, unset: moved.unset, expectedHash: note.latestContentHash } }
+				})
+
+				this.apply(path, ...changes)
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				for (const { card } of changed) this.forget(card.path)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
+		}
+
+		@$mol_mem
+		adding(next?: string | null) {
+			return next ?? null
+		}
+
+		@$mol_mem
+		add_title(next?: string) {
+			return next ?? ''
+		}
+
+		override add_sub(key: string) {
+			return this.adding() === key ? [this.Add_form(key)] : [this.Add_open(key)]
+		}
+
+		override add_open(key: string) {
+			this.add_title('')
+			this.adding(key)
+			this.Add_title(key).focused(true)
+			return null
+		}
+
+		override add_key(key: string, event?: KeyboardEvent) {
+			if (event?.key === 'Escape') this.adding(null)
+			return null
+		}
+
+		override add_submit(key: string) {
+			if (this.add_title().trim()) $mol_wire_async(this).create(key)
+			return null
+		}
+
+		folder() {
+			const counts = new Map<string, number>()
+			for (const card of this.board().tasks) {
+				const folder = card.path.slice(0, Math.max(card.path.lastIndexOf('/'), 0))
+				counts.set(folder, (counts.get(folder) ?? 0) + 1)
+			}
+			const [best] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['tasks']
+			return best || 'tasks'
+		}
+
+		create_content(title: string, status: string) {
+			const { done_column, today } = this.board()
+			const filter = this.params().filter as Record<string, unknown> | undefined
+
+			const lines = ['---', `title: ${JSON.stringify(title)}`, 'type: task']
+
+			for (const [key, value] of Object.entries(filter ?? {})) {
+				if (['title', 'type', 'status', 'done'].includes(key)) continue
+				const single = Array.isArray(value) ? value[0] : value
+				if (single === null || typeof single === 'object' || single === undefined) continue
+				lines.push(`${key}: ${JSON.stringify(String(single))}`)
+			}
+
+			lines.push(`status: ${JSON.stringify(status)}`)
+			if (status === done_column) lines.push(`done: ${today}`)
+			lines.push('---', `# ${title}`, '')
+
+			return lines.join('\n')
+		}
+
+		create(status: string) {
+			const title = this.add_title().trim()
+			if (!title) return
+
+			const name = title.replace(/[\\/:*?"<>|#^[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Task'
+			const content = this.create_content(title, status)
+
+			try {
+				for (let attempt = 1; attempt <= 50; attempt++) {
+					const path = `${this.folder()}/${attempt > 1 ? `${name} ${attempt}` : name}.md`
+					const upsert = { path, content, expectedHash: '' }
+					const res = $trip2gtasks_board_save({ input: { changes: [{ upsert }] } }).updateNotes
+
+					if (res.__typename === 'ErrorPayload') throw new Error(res.message)
+					if (res.__typename === 'UpdateNotesSuccessPayload') break
+					if (attempt === 50) throw new Error(path)
+				}
+
+				this.adding(null)
+				this.add_title('')
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
 				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
 				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
 			}
@@ -734,6 +896,8 @@ namespace $.$$ {
 		forget(path: string) {
 			const { [path]: _, ...rest } = this.moves()
 			this.moves(rest)
+			const { [path]: __, ...kept } = this.placed()
+			this.placed(kept)
 		}
 
 		conflict(path: string) {
@@ -755,8 +919,8 @@ namespace $.$$ {
 			this.apply(card.path, { meta })
 		}
 
-		apply(path: string, change: NoteChangeInput) {
-			const res = $trip2gtasks_board_save({ input: { changes: [change] } }).updateNotes
+		apply(path: string, ...changes: NoteChangeInput[]) {
+			const res = $trip2gtasks_board_save({ input: { changes } }).updateNotes
 
 			switch (res.__typename) {
 				case 'UpdateNotesSuccessPayload': {

@@ -404,3 +404,47 @@
 	--trip2gtasks_shadow_lg: 0 10px 15px -3px rgb(0 0 0 / .6), 0 4px 6px -4px rgb(0 0 0 / .4);
 	--trip2gtasks_backdrop: rgb(0 0 0 / .6);
 }
+
+[trip2gtasks_board_column_title] {
+	align-items: center;
+}
+
+[trip2gtasks_board_card_marks] > [airkit_pill] {
+	max-width: 100%;
+	min-width: 0;
+	white-space: normal;
+}
+
+[trip2gtasks_board_editor_owner_checks] {
+	width: 100%;
+	min-width: 0;
+}
+
+[trip2gtasks_board_editor_sheet] [mol_labeler_content] {
+	min-width: 0;
+}
+
+[trip2gtasks_board_add] {
+	padding: 0 var(--mol_gap_text) var(--mol_gap_text);
+}
+
+[trip2gtasks_board_add_open] {
+	width: 100%;
+	justify-content: flex-start;
+	color: var(--airkit_shade);
+}
+
+[trip2gtasks_board_add_form] {
+	width: 100%;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--mol_gap_space);
+}
+
+[trip2gtasks_board_add_ok] {
+	align-self: flex-end;
+}
+
+[trip2gtasks_board_card_slot][mol_drop_status="drag"] {
+	box-shadow: 0 -.1875rem 0 var(--mol_theme_focus);
+}

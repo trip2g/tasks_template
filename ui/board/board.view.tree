@@ -45,38 +45,58 @@ $trip2gtasks_board $mol_book2
 				sub / <= column_title* \
 			<= Column_count* $mol_view
 				sub / <= column_count* \
+	Add* $mol_view
+		sub <= add_sub* /
+	Add_open* $mol_button_minor
+		click? <=> add_open*? null
+		sub / <= add_open_title @ \+ Add a card
+	Add_form* $mol_view
+		event *
+			keydown? <=> add_key*? null
+		sub /
+			<= Add_title* $mol_string
+				hint <= add_hint @ \Title of the card
+				value? <=> add_title? \
+				submit? <=> add_submit*? null
+			<= Add_ok* $mol_button_major
+				click? <=> add_submit*? null
+				sub / <= add_ok_title @ \Add
 	Column_empty* $mol_view
 		sub / <= column_empty* @ \No cards
 	Older* $mol_check_expand
 		title <= older_title* \
 		checked? <=> older_shown*? false
-	Card* $mol_drag
-		draggable <= editable false
-		transfer *
-			text/plain <= card_path* \
-		Sub <= Card_body* $mol_view
-			event *
-				click? <=> card_open*? null
-			attr *
-				role \button
-				tabindex \0
-				trip2gtasks_board_priority <= card_priority* \
-			sub /
-				<= Card_check* $mol_check_box
-					checked? <=> card_done*? false
-					enabled <= editable
-					hint <= done_hint @ \Done
-				<= Card_main* $mol_view
-					sub /
-						<= Card_title* $mol_view
-							sub / <= card_title* \
-						<= Card_marks* $mol_view
-							sub <= card_marks* /
-				<= Card_edit* $mol_button_minor
-					enabled <= editable
-					hint <= edit_hint @ \Edit the task
-					click? <=> card_edit*? null
-					sub / <= Card_edit_icon* $mol_icon_pencil
+	Card_slot* $mol_drop
+		enabled <= editable
+		adopt? <=> card_adopt? null
+		receive? <=> card_receive*? null
+		Sub <= Card* $mol_drag
+			draggable <= editable false
+			transfer *
+				text/plain <= card_path* \
+			Sub <= Card_body* $mol_view
+				event *
+					click? <=> card_open*? null
+				attr *
+					role \button
+					tabindex \0
+					trip2gtasks_board_priority <= card_priority* \
+				sub /
+					<= Card_check* $mol_check_box
+						checked? <=> card_done*? false
+						enabled <= editable
+						hint <= done_hint @ \Done
+					<= Card_main* $mol_view
+						sub /
+							<= Card_title* $mol_view
+								sub / <= card_title* \
+							<= Card_marks* $mol_view
+								sub <= card_marks* /
+					<= Card_edit* $mol_button_minor
+						enabled <= editable
+						hint <= edit_hint @ \Edit the task
+						click? <=> card_edit*? null
+						sub / <= Card_edit_icon* $mol_icon_pencil
 	Owner_mark* $airkit_pill
 		title <= card_owner* \
 		tone <= card_owner_tone* \neutral
