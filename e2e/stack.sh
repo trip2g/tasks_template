@@ -51,7 +51,7 @@ up() {
 
 	docker run -d --name "$name" -p "127.0.0.1:$app_port:8080" \
 		-e "JWT_SECRET=$(hex 32)" -e "DATA_ENCRYPTION_KEY=$(hex 16)" \
-		-e "OWNER_PERSONAL_TOKEN_VALUE=$token" -e "PUBLIC_URL=http://127.0.0.1:$front_port" \
+		-e "OWNER_PERSONAL_TOKEN_VALUE=$token" -e "PUBLIC_URL=${DEMO_PUBLIC_URL:-http://127.0.0.1:$front_port}" \
 		-e 'FEATURES={}' "$name:local" > /dev/null
 
 	hash=$(caddy hash-password --plaintext "$(cat "$password_file")")
