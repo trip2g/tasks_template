@@ -244,6 +244,23 @@ scripts/demo_vault.sh /tmp/tasks-demo
 node ../trip2g/obsidian-sync/dist/trip2g-sync.mjs --folder /tmp/tasks-demo --api-key "$API_KEY" --api-url http://localhost:8081/graphql
 ```
 
+## End-to-end tests and a demo you can click
+
+`e2e/` starts a throwaway trip2g in Docker (`ghcr.io/trip2g/trip2g`, or
+`TRIP2G_IMAGE`), loads the `example/` vault plus `e2e/demo/` (a mobile-app
+project of sixteen tasks), and puts Caddy in front of it: basic auth, and the
+owner's token added to every request, so the visitor is an admin who can move
+cards. The local `dist/tasks.js` is served from `/_demo/`.
+
+```bash
+npm run demo   # builds dist/ once, then prints the address; the password is in e2e/.state/password
+npm run e2e    # a fresh stack, the Playwright tests headless, the stack removed
+```
+
+Needs `docker`, `caddy` and `npx playwright install chromium`. The first build
+of `dist/tasks.js` takes minutes; later runs reuse it, `DEMO_REBUILD=1` builds
+it again. The tests move cards, so each run starts from a fresh container.
+
 ## The agent skill
 
 `skills/tasks-board/` is a Hermes
