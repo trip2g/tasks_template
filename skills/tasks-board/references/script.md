@@ -8,7 +8,7 @@ pulls with `/opt/hermes/docker/secondbrain-sync.sh`, then edits, then pushes,
 so a card moved on the website a minute ago is not overwritten.
 
 ```bash
-S=/opt/hermes/skills/tasks-board/scripts/tasks.py
+S=${HERMES_HOME:-/opt/data}/skills/tasks-board/scripts/tasks.py
 
 python3 $S new --title "Fix the contact form" --project Website --source "[[chats/2026-11-23]]"
 python3 $S new --title "Write the December issue" --project Newsletter --owner Sam --due 2026-12-01
