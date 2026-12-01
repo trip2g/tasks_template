@@ -263,7 +263,8 @@ namespace $.$$ {
 
 		override metric_tone(index: number) {
 			const metric = this.metrics()[index]
-			return metric.risk && metric.count > 0 ? 'bad' : 'neutral'
+			if (!metric.risk || metric.count <= 0) return 'neutral'
+			return metric.flag === 'blocked' ? 'warn' : 'bad'
 		}
 
 		@$mol_mem

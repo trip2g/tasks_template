@@ -54,8 +54,12 @@
 [trip2gtasks_boards_people] {
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: var(--mol_gap_text);
-	padding: 0 var(--mol_gap_text) var(--mol_gap_block);
+	gap: var(--mol_gap_block);
+	padding: 0 0 var(--mol_gap_block);
+}
+
+[trip2gtasks_boards_person] {
+	padding: 0;
 }
 
 [trip2gtasks_boards_people_label] {
