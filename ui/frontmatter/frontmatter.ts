@@ -40,4 +40,18 @@ namespace $ {
 		return value === '' || value === '~' || value === 'null' ? null : value
 	}
 
+	export function $trip2gtasks_frontmatter_split(content: string): { head: string, body: string } {
+		const start = content.match(opening)
+		if (!start) return { head: '', body: content }
+
+		const closing = /^(---|\.\.\.)[ \t]*(\r?\n|$)/gm
+		closing.lastIndex = start[0].length
+
+		const found = closing.exec(content)
+		if (!found) return { head: '', body: content }
+
+		const end = found.index + found[0].length
+		return { head: content.slice(0, end), body: content.slice(end) }
+	}
+
 }

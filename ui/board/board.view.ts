@@ -8,6 +8,8 @@ namespace $.$$ {
 		owner: string
 		project: string
 		due: string
+		priority?: string
+		order?: string
 		due_date: boolean
 		overdue: boolean
 		blocked: string
@@ -26,6 +28,22 @@ namespace $.$$ {
 	type Move = { from: string, to: string }
 
 	type Notice = { title: string, text: string, tone: string }
+
+	type Draft = {
+		path: string
+		hash: string
+		head: string
+		original: string
+		description: string
+		before: $trip2gtasks_board_facts
+		after: $trip2gtasks_board_facts
+		owner_new: string
+		busy: boolean
+		error: string
+	}
+
+	const hue_buckets = 8
+	const accent_buckets = 5
 
 	const outside = '\u0000outside'
 	const nobody = '\u0000nobody'
@@ -142,6 +160,7 @@ namespace $.$$ {
 				this.Swipe_hint(),
 				this.Columns(),
 				...this.cancelled_count() ? [this.Cancelled()] : [],
+				...this.editor_draft() ? [this.Editor()] : [],
 			]
 		}
 
@@ -151,16 +170,30 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		placed(next?: Record<string, Move>) {
+			return next ?? {}
+		}
+
+		@$mol_mem
 		cards() {
 			const moves = this.moves()
+			const placed = this.placed()
 
 			const { done_column, today } = this.board()
 
-			return this.board().tasks.map(card => {
+			return this.board().tasks.map(original => {
+				let card = original
+
 				const move = moves[card.path]
-				if (!move || move.from !== card.status) return card
-				const done = move.to === done_column ? today : move.from === done_column ? '' : card.done
-				return { ...card, status: move.to, done }
+				if (move && move.from === card.status) {
+					const done = move.to === done_column ? today : move.from === done_column ? '' : card.done
+					card = { ...card, status: move.to, done }
+				}
+
+				const place = placed[card.path]
+				if (place && place.from === (original.order ?? '')) card = { ...card, order: place.to }
+
+				return card
 			})
 		}
 
@@ -279,16 +312,26 @@ namespace $.$$ {
 			return key === outside ? this.outside_label() : key
 		}
 
-		@$mol_mem_key
-		column_cards(key: string) {
-			const columns = this.columns()
-			const cards = this.visible().filter(card => key === outside ? !columns.includes(card.status) : card.status === key)
+		order_of(card: $trip2gtasks_board_card) {
+			const value = Number(card.order)
+			return card.order && Number.isFinite(value) ? value : Number.POSITIVE_INFINITY
+		}
 
-			return cards.sort((a, b) => {
+		sorted(cards: $trip2gtasks_board_card[]) {
+			return [...cards].sort((a, b) => {
+				const order = this.order_of(a)
+				const other = this.order_of(b)
+				if (order !== other) return order < other ? -1 : 1
 				if (a.overdue !== b.overdue) return a.overdue ? -1 : 1
 				const due = (a.due_date ? a.due : '9999') .localeCompare(b.due_date ? b.due : '9999')
 				return due || a.title.localeCompare(b.title)
 			})
+		}
+
+		@$mol_mem_key
+		column_cards(key: string) {
+			const columns = this.columns()
+			return this.sorted(this.visible().filter(card => key === outside ? !columns.includes(card.status) : card.status === key))
 		}
 
 		finished_on(card: $trip2gtasks_board_card) {
@@ -326,12 +369,14 @@ namespace $.$$ {
 			const rows: $mol_view[] = [this.Column_head(key)]
 
 			if (!recent.length && !older.length) rows.push(this.Column_empty(key))
-			rows.push(...recent.map(card => this.Card(card.path)))
+			rows.push(...recent.map(card => this.Card_slot(card.path)))
 
 			if (older.length) {
 				rows.push(this.Older(key))
-				if (this.older_shown(key)) rows.push(...older.map(card => this.Card(card.path)))
+				if (this.older_shown(key)) rows.push(...older.map(card => this.Card_slot(card.path)))
 			}
+
+			if (this.editable() && key !== outside) rows.push(this.Add(key))
 
 			return rows
 		}
@@ -348,6 +393,7 @@ namespace $.$$ {
 			const card = this.card(path)
 			return [
 				this.Owner_mark(path),
+				...card.priority ? [this.Priority_mark(path)] : [],
 				...card.due ? [this.Due_mark(path)] : [],
 				...card.blocked ? [this.Blocked_mark(path)] : [],
 				...card.disposition === 'paused' ? [this.Paused_mark(path)] : [],
@@ -376,7 +422,63 @@ namespace $.$$ {
 		}
 
 		override card_open(path: string, event?: Event) {
+			const inner = (event?.target as Element | null)?.closest('[trip2gtasks_board_card_check],[trip2gtasks_board_card_edit]')
+			if (inner) return null
 			this.task_opened(path)
+			return null
+		}
+
+		@$mol_mem
+		finished() {
+			const { done_column } = this.board()
+			const given = this.meta().done
+			return Array.isArray(given) && given.length > 0 ? given.map(String) : [done_column]
+		}
+
+		override card_done(path: string, next?: boolean) {
+			const card = this.card(path)
+			const finished = this.finished().includes(card.status)
+			if (next === undefined || next === finished) return finished
+
+			const target = $trip2gtasks_board_done_toggle(card.status, this.finished(), this.board().done_column, this.columns())
+			$mol_wire_async(this).move(path, target)
+			return next
+		}
+
+		override card_priority(path: string) {
+			return (this.card(path).priority ?? '').trim().toLowerCase()
+		}
+
+		override card_priority_title(path: string) {
+			const value = this.card(path).priority ?? ''
+			return this.priority_label_of(value.trim().toLowerCase()) || value
+		}
+
+		override card_priority_tone(path: string) {
+			const value = this.card_priority(path)
+			if (value === 'high') return 'bad'
+			if (value === 'medium') return 'warn'
+			if (value === 'low') return 'ok'
+			return 'neutral'
+		}
+
+		priority_label_of(value: string) {
+			if (value === 'low') return this.priority_low_label()
+			if (value === 'medium') return this.priority_medium_label()
+			if (value === 'high') return this.priority_high_label()
+			return ''
+		}
+
+		override card_owner_hue(path: string) {
+			const card = this.card(path)
+			return card.owner ? String($trip2gtasks_board_owner_hue(card.owner, hue_buckets)) : 'none'
+		}
+
+		override column_accent(key: string) {
+			if (key === outside) return 'none'
+			if (key === this.board().done_column) return 'done'
+			const index = this.columns().indexOf(key)
+			return String(index % accent_buckets)
 		}
 
 		@$mol_mem
@@ -437,6 +539,358 @@ namespace $.$$ {
 			}
 		}
 
+		override card_receive(target: string, dragged?: string) {
+			if (dragged) $mol_wire_async(this).place(dragged, target)
+			return null
+		}
+
+		place(path: string, before: string) {
+			const dragged = this.board().tasks.find(task => task.path === path)
+			const target = this.card_map().get(before)
+			if (!dragged || !target || path === before) return
+
+			const status = target.status
+			const siblings = this.sorted(this.cards().filter(card => card.status === status && card.disposition !== 'cancelled' && card.path !== path))
+			const index = siblings.findIndex(card => card.path === before)
+			const line = [...siblings.slice(0, index), dragged, ...siblings.slice(index)]
+
+			const orders = line.map((card, position) => ({ card, order: String((position + 1) * 10) }))
+			const changed = orders.filter(({ card, order }) => card.path === path || order !== (card.order ?? ''))
+
+			this.notice(null)
+
+			const placed = { ...this.placed() }
+			for (const { card, order } of changed) placed[card.path] = { from: card.order ?? '', to: order }
+			this.placed(placed)
+			if (dragged.status !== status) this.moves({ ...this.moves(), [path]: { from: dragged.status, to: status } })
+
+			try {
+				const note = $trip2gtasks_board_read({ paths: [path] }, { revalidate: false }).notePaths[0]
+				if (!note) throw new Error(path)
+
+				if (($trip2gtasks_frontmatter_value(note.content, 'status') ?? '') !== dragged.status) return this.conflict(path)
+
+				const { done_column, today } = this.board()
+				const moved = dragged.status === status ? { set: {}, unset: [] } : $trip2gtasks_board_status_meta(dragged.status, status, done_column, today)
+
+				const changes = changed.map(({ card, order }) => {
+					if (card.path !== path) return { meta: { path: card.path, set: { order: Number(order) } } }
+					return { meta: { path, set: { ...moved.set, order: Number(order) }, unset: moved.unset, expectedHash: note.latestContentHash } }
+				})
+
+				this.apply(path, ...changes)
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				for (const { card } of changed) this.forget(card.path)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
+		}
+
+		@$mol_mem
+		adding(next?: string | null) {
+			return next ?? null
+		}
+
+		@$mol_mem
+		add_title(next?: string) {
+			return next ?? ''
+		}
+
+		override add_sub(key: string) {
+			return this.adding() === key ? [this.Add_form(key)] : [this.Add_open(key)]
+		}
+
+		override add_open(key: string) {
+			this.add_title('')
+			this.adding(key)
+			this.Add_title(key).focused(true)
+			return null
+		}
+
+		override add_key(key: string, event?: KeyboardEvent) {
+			if (event?.key === 'Escape') this.adding(null)
+			return null
+		}
+
+		override add_submit(key: string) {
+			if (this.add_title().trim()) $mol_wire_async(this).create(key)
+			return null
+		}
+
+		folder() {
+			const counts = new Map<string, number>()
+			for (const card of this.board().tasks) {
+				const folder = card.path.slice(0, Math.max(card.path.lastIndexOf('/'), 0))
+				counts.set(folder, (counts.get(folder) ?? 0) + 1)
+			}
+			const [best] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['tasks']
+			return best || 'tasks'
+		}
+
+		create_content(title: string, status: string) {
+			const { done_column, today } = this.board()
+			const filter = this.params().filter as Record<string, unknown> | undefined
+
+			const lines = ['---', `title: ${JSON.stringify(title)}`, 'type: task']
+
+			for (const [key, value] of Object.entries(filter ?? {})) {
+				if (['title', 'type', 'status', 'done'].includes(key)) continue
+				const single = Array.isArray(value) ? value[0] : value
+				if (single === null || typeof single === 'object' || single === undefined) continue
+				lines.push(`${key}: ${JSON.stringify(String(single))}`)
+			}
+
+			lines.push(`status: ${JSON.stringify(status)}`)
+			if (status === done_column) lines.push(`done: ${today}`)
+			lines.push('---', `# ${title}`, '')
+
+			return lines.join('\n')
+		}
+
+		create(status: string) {
+			const title = this.add_title().trim()
+			if (!title) return
+
+			const name = title.replace(/[\\/:*?"<>|#^[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Task'
+			const content = this.create_content(title, status)
+
+			try {
+				for (let attempt = 1; attempt <= 50; attempt++) {
+					const path = `${this.folder()}/${attempt > 1 ? `${name} ${attempt}` : name}.md`
+					const upsert = { path, content, expectedHash: '' }
+					const res = $trip2gtasks_board_save({ input: { changes: [{ upsert }] } }).updateNotes
+
+					if (res.__typename === 'ErrorPayload') throw new Error(res.message)
+					if (res.__typename === 'UpdateNotesSuccessPayload') break
+					if (attempt === 50) throw new Error(path)
+				}
+
+				this.adding(null)
+				this.add_title('')
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
+		}
+
+		override card_edit(path: string) {
+			$mol_wire_async(this).editor_open(path)
+			return null
+		}
+
+		override task_edit() {
+			$mol_wire_async(this).editor_open(this.task_opened())
+			return null
+		}
+
+		@$mol_mem
+		editor_draft(next?: Draft | null): Draft | null {
+			return next === undefined ? null : next
+		}
+
+		editor_patch(patch: Partial<Draft>) {
+			const draft = this.editor_draft()
+			if (draft) this.editor_draft({ ...draft, ...patch })
+		}
+
+		editor_after(patch: Partial<$trip2gtasks_board_facts>) {
+			const draft = this.editor_draft()
+			if (draft) this.editor_patch({ after: { ...draft.after, ...patch }, error: '' })
+		}
+
+		editor_open(path: string) {
+			const card = this.card_map().get(path)
+			if (!card) return
+
+			const note = $trip2gtasks_board_read({ paths: [path] }, { revalidate: false }).notePaths[0]
+			if (!note) return
+
+			const { head, body } = $trip2gtasks_frontmatter_split(note.content)
+			const description = body.replace(/^\r?\n+/, '')
+
+			const facts: $trip2gtasks_board_facts = {
+				title: card.title,
+				status: card.status,
+				owners: this.owners_of(card),
+				due: card.due,
+				blocked: card.blocked,
+				priority: (card.priority ?? '').trim(),
+			}
+
+			this.editor_draft({
+				path,
+				hash: note.latestContentHash,
+				head,
+				original: description,
+				description,
+				before: facts,
+				after: { ...facts },
+				owner_new: '',
+				busy: false,
+				error: '',
+			})
+
+			this.Editor_title().focused(true)
+		}
+
+		override editor_heading() {
+			return this.editor_draft()?.before.title ?? ''
+		}
+
+		override editor_uri() {
+			const path = this.editor_draft()?.path
+			return path ? $trip2gtasks_env_url(this.card(path).permalink) : ''
+		}
+
+		override editor_title(next?: string) {
+			if (next !== undefined) this.editor_after({ title: next })
+			return this.editor_draft()?.after.title ?? ''
+		}
+
+		override editor_status(next?: string) {
+			if (next !== undefined) this.editor_after({ status: next })
+			return this.editor_draft()?.after.status ?? ''
+		}
+
+		override editor_due(next?: string) {
+			if (next !== undefined) this.editor_after({ due: next })
+			return this.editor_draft()?.after.due ?? ''
+		}
+
+		override editor_blocked(next?: string) {
+			if (next !== undefined) this.editor_after({ blocked: next })
+			return this.editor_draft()?.after.blocked ?? ''
+		}
+
+		override editor_priority(next?: string) {
+			if (next !== undefined) this.editor_after({ priority: next })
+			return this.editor_draft()?.after.priority.toLowerCase() ?? ''
+		}
+
+		override editor_description(next?: string) {
+			if (next !== undefined) this.editor_patch({ description: next, error: '' })
+			return this.editor_draft()?.description ?? ''
+		}
+
+		override editor_owner_new(next?: string) {
+			if (next !== undefined) this.editor_patch({ owner_new: next })
+			return this.editor_draft()?.owner_new ?? ''
+		}
+
+		override editor_owner_add() {
+			const draft = this.editor_draft()
+			const name = draft?.owner_new.trim()
+			if (!draft || !name) return null
+
+			const owners = draft.after.owners.includes(name) ? draft.after.owners : [...draft.after.owners, name]
+			this.editor_patch({ after: { ...draft.after, owners }, owner_new: '', error: '' })
+			return null
+		}
+
+		@$mol_mem
+		editor_owner_names() {
+			const draft = this.editor_draft()
+			if (!draft) return []
+			const known = this.cards().flatMap(card => this.owners_of(card))
+			return [...new Set([...known, ...draft.before.owners, ...draft.after.owners])].sort()
+		}
+
+		override editor_owner_views() {
+			return this.editor_owner_names().map(name => this.Editor_owner_check(name))
+		}
+
+		override editor_owner_name(name: string) {
+			return name
+		}
+
+		override editor_owner_on(name: string, next?: boolean) {
+			const draft = this.editor_draft()
+			if (!draft) return false
+
+			const on = draft.after.owners.includes(name)
+			if (next === undefined || next === on) return on
+
+			const owners = next ? [...draft.after.owners, name] : draft.after.owners.filter(owner => owner !== name)
+			this.editor_after({ owners })
+			return next
+		}
+
+		override priority_options() {
+			const known = [...new Set(this.cards().map(card => (card.priority ?? '').trim().toLowerCase()).filter(Boolean))]
+			const standard = ['low', 'medium', 'high']
+			const extra = known.filter(value => !standard.includes(value))
+			const values = [...standard, ...extra]
+
+			return {
+				'': this.priority_none_label(),
+				...Object.fromEntries(values.map(value => [value, this.priority_label_of(value) || value])),
+			}
+		}
+
+		override editor_can_save() {
+			const draft = this.editor_draft()
+			return Boolean(draft && !draft.busy && draft.after.title.trim())
+		}
+
+		override editor_error() {
+			const draft = this.editor_draft()
+			if (!draft) return ''
+			return draft.error || (draft.after.title.trim() ? '' : this.editor_empty_title_label())
+		}
+
+		override editor_key(event?: KeyboardEvent) {
+			if (event?.key === 'Escape') this.editor_close()
+			return null
+		}
+
+		override editor_close() {
+			this.editor_draft(null)
+			return null
+		}
+
+		override editor_save() {
+			if (this.editor_can_save()) $mol_wire_async(this).editor_commit()
+			return null
+		}
+
+		editor_commit() {
+			const draft = this.editor_draft()
+			if (!draft) return
+
+			const { done_column, today } = this.board()
+			const change = $trip2gtasks_board_edit_meta(draft.before, draft.after, done_column, today)
+			const body = draft.description !== draft.original
+			if ($trip2gtasks_board_edit_empty(change) && !body) return this.editor_close()
+
+			this.editor_patch({ busy: true, error: '' })
+
+			try {
+				let hash: string | undefined = draft.hash
+
+				if (body) {
+					const text = draft.description.endsWith('\n') ? draft.description : draft.description + '\n'
+					const upsert = { path: draft.path, content: draft.head + text, expectedHash: hash }
+					if (!this.apply(draft.path, { upsert })) return this.editor_close()
+					hash = undefined
+				}
+
+				if (!$trip2gtasks_board_edit_empty(change)) {
+					const meta = { path: draft.path, set: change.set, unset: change.unset, expectedHash: hash }
+					if (!this.apply(draft.path, { meta })) return this.editor_close()
+				}
+
+				this.editor_close()
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				this.editor_close()
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.editor_draft(draft)
+				this.editor_patch({ busy: false, error: (error as Error).message })
+			}
+		}
+
 		signed_out() {
 			$trip2gtasks_env_reload(notice_key, { title: this.refused_label(), text: this.signed_out_label(), tone: 'bad' })
 		}
@@ -444,6 +898,8 @@ namespace $.$$ {
 		forget(path: string) {
 			const { [path]: _, ...rest } = this.moves()
 			this.moves(rest)
+			const { [path]: __, ...kept } = this.placed()
+			this.placed(kept)
 		}
 
 		conflict(path: string) {
@@ -460,17 +916,25 @@ namespace $.$$ {
 
 			const { done_column, today } = this.board()
 			const { set, unset } = $trip2gtasks_board_status_meta(card.status, status, done_column, today)
-			const change = { meta: { path: card.path, set, unset, expectedHash: note.latestContentHash } }
-			const res = $trip2gtasks_board_save({ input: { changes: [change] } }).updateNotes
+			const meta = { path: card.path, set, unset, expectedHash: note.latestContentHash }
+
+			this.apply(card.path, { meta })
+		}
+
+		apply(path: string, ...changes: NoteChangeInput[]) {
+			const res = $trip2gtasks_board_save({ input: { changes } }).updateNotes
 
 			switch (res.__typename) {
 				case 'UpdateNotesSuccessPayload': {
 					const warnings = res.updated.flatMap(note => note.warnings.filter(warning => warning.level !== 'INFO').map(warning => `${warning.level}: ${warning.message}`))
 					if (warnings.length) this.notice({ title: this.saved_warning_label(), text: warnings.join('\n'), tone: 'warn' })
-					return
+					return true
 				}
 				case 'UpdateNotesHashMismatchPayload':
-					return this.conflict(card.path)
+					this.conflict(path)
+					return false
+				case 'UpdateNotesPatchNotFoundPayload':
+					throw new Error(path)
 				case 'ErrorPayload':
 					throw new Error(res.message)
 			}

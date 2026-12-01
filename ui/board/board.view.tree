@@ -38,39 +38,77 @@ $trip2gtasks_board $mol_book2
 		Sub <= Column_box* $mol_list
 			rows <= column_rows* /
 	Column_head* $mol_view
+		attr *
+			trip2gtasks_board_accent <= column_accent* \0
 		sub /
 			<= Column_title* $mol_view
 				sub / <= column_title* \
 			<= Column_count* $mol_view
 				sub / <= column_count* \
+	Add* $mol_view
+		sub <= add_sub* /
+	Add_open* $mol_button_minor
+		click? <=> add_open*? null
+		sub / <= add_open_title @ \+ Add a card
+	Add_form* $mol_view
+		event *
+			keydown? <=> add_key*? null
+		sub /
+			<= Add_title* $mol_string
+				hint <= add_hint @ \Title of the card
+				value? <=> add_title? \
+				submit? <=> add_submit*? null
+			<= Add_ok* $mol_button_major
+				click? <=> add_submit*? null
+				sub / <= add_ok_title @ \Add
 	Column_empty* $mol_view
 		sub / <= column_empty* @ \No cards
 	Older* $mol_check_expand
 		title <= older_title* \
 		checked? <=> older_shown*? false
-	Card* $mol_drag
-		draggable <= editable false
-		transfer *
-			text/plain <= card_path* \
-		Sub <= Card_body* $mol_view
-			event *
-				click? <=> card_open*? null
-			attr *
-				role \button
-				tabindex \0
-			sub /
-				<= Card_title* $mol_view
-					sub / <= card_title* \
-				<= Card_marks* $mol_view
-					sub <= card_marks* /
+	Card_slot* $mol_drop
+		enabled <= editable
+		adopt? <=> card_adopt? null
+		receive? <=> card_receive*? null
+		Sub <= Card* $mol_drag
+			draggable <= editable false
+			transfer *
+				text/plain <= card_path* \
+			Sub <= Card_body* $mol_view
+				event *
+					click? <=> card_open*? null
+				attr *
+					role \button
+					tabindex \0
+					trip2gtasks_board_priority <= card_priority* \
+				sub /
+					<= Card_check* $mol_check_box
+						checked? <=> card_done*? false
+						enabled <= editable
+						hint <= done_hint @ \Done
+					<= Card_main* $mol_view
+						sub /
+							<= Card_title* $mol_view
+								sub / <= card_title* \
+							<= Card_marks* $mol_view
+								sub <= card_marks* /
+					<= Card_edit* $mol_button_minor
+						enabled <= editable
+						hint <= edit_hint @ \Edit the task
+						click? <=> card_edit*? null
+						sub / <= Card_edit_icon* $mol_icon_pencil
 	Owner_mark* $airkit_pill
 		title <= card_owner* \
 		tone <= card_owner_tone* \neutral
 		attr *
 			^
+			trip2gtasks_board_hue <= card_owner_hue* \0
 			title <= owner_hint @ \Show only this person's tasks
 		event *
 			click? <=> owner_pick*? null
+	Priority_mark* $airkit_pill
+		title <= card_priority_title* \
+		tone <= card_priority_tone* \neutral
 	Due_mark* $airkit_pill
 		title <= card_due* \
 		tone <= card_due_tone* \neutral
@@ -83,6 +121,11 @@ $trip2gtasks_board $mol_book2
 	Task_page $mol_page
 		title <= task_title \
 		tools /
+			<= Task_edit $mol_button_minor
+				enabled <= editable
+				hint <= edit_hint
+				click? <=> task_edit? null
+				sub / <= Task_edit_icon $mol_icon_pencil
 			<= Task_open $mol_link
 				uri <= task_uri \
 				target \_top
@@ -97,6 +140,82 @@ $trip2gtasks_board $mol_book2
 				options <= status_options *
 			<= Task_frame $mol_frame
 				uri <= task_uri
+	Editor $mol_view
+		attr *
+			role \dialog
+			aria-modal \true
+		event *
+			keydown? <=> editor_key? null
+		sub /
+			<= Editor_backdrop $mol_view
+				event *
+					click? <=> editor_close? null
+			<= Editor_sheet $mol_view
+				attr *
+					tabindex \-1
+				sub /
+					<= Editor_head $mol_view
+						sub /
+							<= Editor_heading $mol_view
+								sub / <= editor_heading @ \Task
+							<= Editor_open $mol_link
+								uri <= editor_uri \
+								target \_top
+								sub / <= task_open_title
+					<= Editor_body $mol_list
+						rows /
+							<= Editor_title_field $mol_labeler
+								title <= title_label @ \Title
+								content / <= Editor_title $mol_string
+									value? <=> editor_title? \
+									submit? <=> editor_save? null
+							<= Editor_status_field $mol_labeler
+								title <= status_label @ \Status
+								content / <= Editor_status $mol_switch
+									value? <=> editor_status? \
+									options <= status_options *
+							<= Editor_owner_field $mol_labeler
+								title <= owner_label @ \Owners
+								content /
+									<= Editor_owner_checks $mol_view
+										sub <= editor_owner_views /
+									<= Editor_owner_new $mol_string
+										hint <= owner_new_hint @ \Another person
+										value? <=> editor_owner_new? \
+										submit? <=> editor_owner_add? null
+							<= Editor_due_field $mol_labeler
+								title <= due_label @ \Due
+								content / <= Editor_due $mol_string
+									hint <= due_hint @ \YYYY-MM-DD, or any text
+									value? <=> editor_due? \
+							<= Editor_priority_field $mol_labeler
+								title <= priority_label @ \Priority
+								content / <= Editor_priority $mol_switch
+									value? <=> editor_priority? \
+									options <= priority_options *
+							<= Editor_blocked_field $mol_labeler
+								title <= blocked_label @ \Blocked by
+								content / <= Editor_blocked $mol_string
+									hint <= blocked_hint @ \Nothing
+									value? <=> editor_blocked? \
+							<= Editor_description_field $mol_labeler
+								title <= description_label @ \Description
+								content / <= Editor_description $mol_textarea
+									value? <=> editor_description? \
+					<= Editor_error $mol_paragraph
+						title <= editor_error \
+					<= Editor_actions $mol_view
+						sub /
+							<= Editor_cancel $mol_button_minor
+								click? <=> editor_close? null
+								sub / <= cancel_title @ \Cancel
+							<= Editor_save $mol_button_major
+								enabled <= editor_can_save true
+								click? <=> editor_save? null
+								sub / <= save_title @ \Save
+	Editor_owner_check* $mol_check_box
+		title <= editor_owner_name* \
+		checked? <=> editor_owner_on*? false
 	active_label @ \Active
 	overdue_metric_label @ \Overdue
 	blocked_metric_label @ \Blocked
@@ -112,3 +231,8 @@ $trip2gtasks_board $mol_book2
 	signed_out_label @ \Your session has ended, so the site did not save it. Sign in and move the card again.
 	swipe_label @ \Swipe sideways to see all {count} columns.
 	saved_warning_label @ \Saved with a warning
+	priority_none_label @ \None
+	priority_low_label @ \Low
+	priority_medium_label @ \Medium
+	priority_high_label @ \High
+	editor_empty_title_label @ \The title cannot be empty

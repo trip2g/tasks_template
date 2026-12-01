@@ -58,6 +58,8 @@ local card(n) =
     due_date: isDate(due),
     overdue: flags(n).overdue,
     blocked: field(n, 'blocked'),
+    priority: field(n, 'priority'),
+    order: field(n, 'order'),
     disposition: if field(n, 'disposition') == '' then 'active' else field(n, 'disposition'),
     done: field(n, 'done'),
     flags: flags(n),

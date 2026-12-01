@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- The corner menu of the page closes on a click inside the board and on
+  Escape; before, it stayed open until the page was reloaded.
+- A done checkbox on every card: it moves the card to the last column and
+  stamps `done`; unchecking moves it back to the first open column and removes
+  the stamp.
+- An edit button on every card (and beside the open task) opens a modal for
+  the title, status, owners, due, priority, blocked and the description. It
+  writes the note's frontmatter and body.
+- A card can be created in a column; the note gets the board's `tasks_filter`
+  fields, its `type: task`, the column as `status`, and lands beside the other
+  cards of the board.
+- Cards in a column can be put in order by dropping one on another; the order
+  is the `order` frontmatter field, and a card without one goes after those with.
+- The query card carries `priority` and `order`. A board with its own query
+  works without them.
+- A palette in light and dark: an accent dot per column, a green done column,
+  a red edge and a coloured pill by priority, a colour dot per owner, card
+  shadows.
+- The board follows the system theme until the menu switches it; before, it
+  was dark wherever the system was light.
+
 ## 0.2.0
 
 - Tasks live apart from boards. A board is a note with no cards; a note query

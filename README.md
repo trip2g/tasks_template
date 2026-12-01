@@ -9,7 +9,10 @@ changes one line in the task note.
 
 - `layout: tasks` — a board: columns by `status`, cards with owner, due date
   (overdue in red), the reason it is blocked and a pause mark; a click opens
-  the task note beside the board; dragging a card sets its `status`.
+  the task note beside the board; dragging a card sets its `status`, and
+  dropping it on another card puts it before that card (`order`). A checkbox
+  marks a card done, a pencil opens a modal that edits the note, and a column
+  has an add button. These need an admin session; a guest sees the board only.
 - `layout: boards` — every board on one page, with counts per status,
   overdue, without owner, without due date; boards that need a decision first;
   a line of people, each linking to a board filtered to them.
@@ -57,6 +60,8 @@ disposition: active
 | Field | Meaning |
 |---|---|
 | `status` | the column the card is in, written exactly as the board names it |
+| `priority` | `low`, `medium`, `high` or any text; `high` gets a red edge on the card |
+| `order` | a number; cards of a column with one stand in that order, before the cards without |
 | `owner` | who does it; absent shows «No owner» |
 | `due` | `YYYY-MM-DD`; any other text is shown as is and is never overdue |
 | `project` | what the example boards filter by; any field can be filtered on |
