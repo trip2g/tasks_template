@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - The corner menu of the page closes on a click inside the board and on
   Escape; before, it stayed open until the page was reloaded.
@@ -22,9 +22,8 @@
   shadows.
 - The board follows the system theme until the menu switches it; before, it
   was dark wherever the system was light.
-
-## 0.2.0
-
+- A column is at least 16rem wide (85% of the screen on a phone); before, it
+  shrank to 14rem and a card's title and pills wrapped word by word.
 - Tasks live apart from boards. A board is a note with no cards; a note query
   picks the task notes it shows, so one task can appear on several boards and
   a move on any of them changes one line in the task note.
