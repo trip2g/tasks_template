@@ -39,6 +39,33 @@ namespace $ {
 		target.history.replaceState(target.history.state, '', target.location.pathname + search + target.location.hash)
 	}
 
+	type $trip2gtasks_env_window = { location?: Location, history?: History, addEventListener?: Window['addEventListener'], removeEventListener?: Window['removeEventListener'] }
+
+	const pushed_key = 'trip2gtasks_modal'
+
+	export function $trip2gtasks_env_push_search(search: string, modal: string) {
+		const target = host() as unknown as $trip2gtasks_env_window
+		if (!target.location || !target.history) return
+		target.history.pushState({ ...target.history.state, [pushed_key]: modal }, '', target.location.pathname + search + target.location.hash)
+	}
+
+	export function $trip2gtasks_env_pushed() {
+		const target = host() as unknown as $trip2gtasks_env_window
+		const state = target.history?.state as Record<string, unknown> | null | undefined
+		return typeof state?.[pushed_key] === 'string' ? state[pushed_key] as string : ''
+	}
+
+	export function $trip2gtasks_env_back() {
+		const target = host() as unknown as $trip2gtasks_env_window
+		target.history?.back()
+	}
+
+	export function $trip2gtasks_env_on_history(listener: () => void) {
+		const target = host() as unknown as $trip2gtasks_env_window
+		target.addEventListener?.('popstate', listener)
+		return { destructor: () => target.removeEventListener?.('popstate', listener) }
+	}
+
 	export function $trip2gtasks_env_lang() {
 		return host().__trip2g_settings?.ui_lang || $mol_dom_context.navigator.language.replace(/-.*/, '') || 'en'
 	}

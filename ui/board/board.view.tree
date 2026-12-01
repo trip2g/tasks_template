@@ -118,28 +118,48 @@ $trip2gtasks_board $mol_book2
 	Paused_mark* $airkit_pill
 		title @ \Paused
 		tone \neutral
-	Task_page $mol_page
-		title <= task_title \
-		tools /
-			<= Task_edit $mol_button_minor
-				enabled <= editable
-				hint <= edit_hint
-				click? <=> task_edit? null
-				sub / <= Task_edit_icon $mol_icon_pencil
-			<= Task_open $mol_link
-				uri <= task_uri \
-				target \_top
-				sub / <= task_open_title @ \Open
-			<= Task_close $mol_button_minor
-				click? <=> task_close? null
-				sub / <= Task_close_icon $mol_icon_close
-		body /
-			<= Task_move $mol_switch
-				enabled <= editable
-				value? <=> task_status? \
-				options <= status_options *
-			<= Task_frame $mol_frame
-				uri <= task_uri
+	Task $mol_view
+		attr *
+			role \dialog
+			aria-modal \true
+		event *
+			keydown? <=> task_key? null
+		sub /
+			<= Task_backdrop $mol_view
+				event *
+					click? <=> task_close? null
+			<= Task_sheet $mol_view
+				attr *
+					tabindex \-1
+				sub /
+					<= Task_head $mol_view
+						sub /
+							<= Task_title $mol_view
+								sub / <= task_title \
+							<= Task_tools $mol_view
+								sub /
+									<= Task_edit $mol_button_minor
+										enabled <= editable
+										hint <= edit_hint
+										click? <=> task_edit? null
+										sub / <= Task_edit_icon $mol_icon_pencil
+									<= Task_open $mol_link
+										uri <= task_uri \
+										target \_top
+										sub / <= task_open_title @ \Open
+									<= Task_close $mol_button_minor
+										click? <=> task_close? null
+										sub / <= Task_close_icon $mol_icon_close
+					<= Task_move_field $mol_labeler
+						title <= status_label
+						content / <= Task_move $mol_select
+							enabled <= editable
+							value? <=> task_status? \
+							dictionary <= status_options *
+					<= Task_content $mol_view
+						sub /
+							<= Task_note $trip2gtasks_note
+								html <= task_html \
 	Editor $mol_view
 		attr *
 			role \dialog
@@ -171,9 +191,9 @@ $trip2gtasks_board $mol_book2
 									submit? <=> editor_save? null
 							<= Editor_status_field $mol_labeler
 								title <= status_label @ \Status
-								content / <= Editor_status $mol_switch
+								content / <= Editor_status $mol_select
 									value? <=> editor_status? \
-									options <= status_options *
+									dictionary <= status_options *
 							<= Editor_owner_field $mol_labeler
 								title <= owner_label @ \Owners
 								content /

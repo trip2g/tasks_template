@@ -31,18 +31,19 @@ function head(page: Page, title: string) {
 
 for (const scheme of ['light', 'dark'] as const) {
 	test.describe(`the palette in the ${scheme} theme`, () => {
-		test('every column has its own accent dot and the done column is green', async ({ page }) => {
+		test('the open columns share one neutral dot and only the done column is green', async ({ page }) => {
 			await open(page, scheme)
 
 			const colors = await Promise.all(['Inbox', 'Planned', 'In progress', 'Blocked', 'Done'].map(title => colorOf(head(page, title), 'backgroundColor', '::before')))
 
-			expect(new Set(colors.map(String)).size).toBe(5)
+			expect(new Set(colors.slice(0, 4).map(String)).size).toBe(1)
+			expect(String(colors[4])).not.toBe(String(colors[0]))
 
 			const [red, green] = colors[4]
 			expect(green).toBeGreaterThan(red)
 		})
 
-		test('a high priority card carries a red edge and a red priority pill; a low one a green pill', async ({ page }) => {
+		test('a high priority card carries a red edge and a red priority pill; a low one stays neutral', async ({ page }) => {
 			await open(page, scheme)
 
 			const high = board(page).locator('[trip2gtasks_board_card_body][trip2gtasks_board_priority="high"]').first()
@@ -55,8 +56,8 @@ for (const scheme of ['light', 'dark'] as const) {
 			expect(red).toBeGreaterThan(green)
 
 			const low = board(page).locator('[trip2gtasks_board_priority_mark]').filter({ hasText: 'Low' }).first()
-			const [lowRed, lowGreen] = await colorOf(low, 'color')
-			expect(lowGreen).toBeGreaterThan(lowRed)
+			const [lowRed, lowGreen, lowBlue] = await colorOf(low, 'color')
+			expect(Math.max(lowRed, lowGreen, lowBlue) - Math.min(lowRed, lowGreen, lowBlue)).toBeLessThan(48)
 		})
 
 		test('owners get their own colour dot, the same one on every card of that person', async ({ page }) => {

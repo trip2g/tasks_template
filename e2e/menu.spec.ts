@@ -83,6 +83,6 @@ test.describe('the corner menu of the page', () => {
 		await expect(page.locator('[trip2g_user_space_dialog]')).toBeHidden()
 
 		await board(page).locator('[trip2gtasks_board_card_title]').first().click()
-		await expect(board(page).locator('[trip2gtasks_board_task_page]')).toBeVisible()
+		await expect(board(page).locator('[trip2gtasks_board_task]')).toBeVisible()
 	})
 })

@@ -9,7 +9,9 @@ changes one line in the task note.
 
 - `layout: tasks` — a board: columns by `status`, cards with owner, due date
   (overdue in red), the reason it is blocked and a pause mark; a click opens
-  the task note beside the board; dragging a card sets its `status`, and
+  the task in a window over the board, with its status and the note's text,
+  and puts `?task=` in the address, so Back closes it and the link opens it;
+  dragging a card sets its `status`, and
   dropping it on another card puts it before that card (`order`). A checkbox
   marks a card done, a pencil opens a modal that edits the note, and a column
   has an add button. These need an admin session; a guest sees the board only.

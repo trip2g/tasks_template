@@ -440,6 +440,7 @@ export type AdminDeliveryTrace = {
 
 export type AdminFederationSecret = {
   __typename?: 'AdminFederationSecret';
+  acceptGuests: Scalars['Boolean']['output'];
   createdAt: Scalars['Time']['output'];
   createdBy: Scalars['Int64']['output'];
   description?: Maybe<Scalars['String']['output']>;
@@ -601,9 +602,26 @@ export type AdminImportTelegramAccountChannelPayload = {
   success: Scalars['Boolean']['output'];
 };
 
+/** Each asset once, newest first. */
 export type AdminLatestNoteAssetsConnection = {
   __typename?: 'AdminLatestNoteAssetsConnection';
   nodes: Array<AdminNoteAsset>;
+  /** Assets matching the filter, before limit and offset. */
+  totalCount: Scalars['Int']['output'];
+};
+
+/**
+ * Narrows admin.allLatestNoteAssets. Without a filter, or without limit, every
+ * asset is listed.
+ */
+export type AdminLatestNoteAssetsFilter = {
+  /** Page size, at most 500. */
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  /** Keeps assets whose absolutePath starts with it, e.g. "/uploads/". */
+  pathPrefix?: InputMaybe<Scalars['String']['input']>;
+  /** Keeps assets whose absolutePath contains it, ignoring case. */
+  search?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type AdminLatestNoteViewsConnection = {
@@ -693,6 +711,7 @@ export type AdminMutation = {
   setConfigBoolValue: SetConfigBoolValuePayload;
   setConfigIntValue: SetConfigIntValuePayload;
   setConfigStringValue: SetConfigStringValuePayload;
+  setFederationSecretAcceptGuests: SetFederationSecretAcceptGuestsOrErrorPayload;
   setPatreonTierSubgraphs: SetPatreonTierSubgraphsOrErrorPayload;
   setSecret: SetSecretPayload;
   setTelegramAccountChatPublishInstantTags: AdminSetTelegramAccountChatPublishInstantTagsOrErrorPayload;
@@ -1095,6 +1114,11 @@ export type AdminMutationsetConfigStringValueArgs = {
 };
 
 
+export type AdminMutationsetFederationSecretAcceptGuestsArgs = {
+  input: SetFederationSecretAcceptGuestsInput;
+};
+
+
 export type AdminMutationsetPatreonTierSubgraphsArgs = {
   input: SetPatreonTierSubgraphsInput;
 };
@@ -1268,11 +1292,61 @@ export type AdminNotFoundPathsConnection = {
 export type AdminNoteAsset = {
   __typename?: 'AdminNoteAsset';
   absolutePath: Scalars['String']['output'];
+  /** The Content-Type the asset URL serves, from the file name's extension. */
+  contentType: Scalars['String']['output'];
   createdAt: Scalars['Time']['output'];
   fileName: Scalars['String']['output'];
   id: Scalars['Int64']['output'];
+  /** The published notes that embed or link this file. */
+  notes: Array<NoteView>;
   size: Scalars['Int64']['output'];
   url: Scalars['String']['output'];
+};
+
+export type AdminNoteFieldChange = {
+  __typename?: 'AdminNoteFieldChange';
+  from?: Maybe<Scalars['JSON']['output']>;
+  key: Scalars['String']['output'];
+  to?: Maybe<Scalars['JSON']['output']>;
+};
+
+export type AdminNoteFieldHistory = {
+  __typename?: 'AdminNoteFieldHistory';
+  nodes: Array<AdminNoteFieldHistoryEntry>;
+  totalCount: Scalars['Int']['output'];
+};
+
+export type AdminNoteFieldHistoryEntry = {
+  __typename?: 'AdminNoteFieldHistoryEntry';
+  author: AdminNoteVersionAuthor;
+  bodyChanged: Scalars['Boolean']['output'];
+  changes: Array<AdminNoteFieldChange>;
+  createdAt: Scalars['Time']['output'];
+  kind: AdminNoteFieldHistoryKind;
+  version: Scalars['Int']['output'];
+  versionId: Scalars['Int64']['output'];
+};
+
+export type AdminNoteFieldHistoryFilter = {
+  includeBodyOnly?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  path: Scalars['String']['input'];
+};
+
+export enum AdminNoteFieldHistoryKind {
+  BODY_ONLY = 'BODY_ONLY',
+  CHANGED = 'CHANGED',
+  CREATED = 'CREATED',
+  UNKNOWN = 'UNKNOWN'
+}
+
+export type AdminNoteVersionAuthor = {
+  __typename?: 'AdminNoteVersionAuthor';
+  apiKeyId?: Maybe<Scalars['Int64']['output']>;
+  client?: Maybe<Scalars['String']['output']>;
+  label: Scalars['String']['output'];
+  userId?: Maybe<Scalars['Int64']['output']>;
 };
 
 export type AdminNoteVersionDetail = {
@@ -1530,6 +1604,7 @@ export type AdminQuery = {
   htmlInjection?: Maybe<AdminHtmlInjection>;
   layoutBlocks: Array<LayoutBlock>;
   noteAsset?: Maybe<AdminNoteAsset>;
+  noteFieldHistory: AdminNoteFieldHistory;
   noteVersion?: Maybe<AdminNoteVersionDetail>;
   noteVersionDiff?: Maybe<NoteVersionDiff>;
   noteVersionHistory: AdminNoteVersionHistoryConnection;
@@ -1565,6 +1640,11 @@ export type AdminQueryactiveUserSubgraphsArgs = {
 
 export type AdminQueryallBoostyCredentialsArgs = {
   filter?: InputMaybe<AdminBoostyCredentialsFilterInput>;
+};
+
+
+export type AdminQueryallLatestNoteAssetsArgs = {
+  filter?: InputMaybe<AdminLatestNoteAssetsFilter>;
 };
 
 
@@ -1682,6 +1762,11 @@ export type AdminQueryhtmlInjectionArgs = {
 
 export type AdminQuerynoteAssetArgs = {
   id: Scalars['Int64']['input'];
+};
+
+
+export type AdminQuerynoteFieldHistoryArgs = {
+  filter: AdminNoteFieldHistoryFilter;
 };
 
 
@@ -3364,8 +3449,9 @@ export type NoteUpsertEvent = {
   __typename?: 'NoteUpsertEvent';
   /**
    * CSS selectors of the first changed top-level block, e.g. [".content__body > :nth-child(3)"].
-   * Computed lazily from the previous rendered HTML. Null for create events or when
-   * previous HTML is unavailable (patchesChanged reload cycle or race with a subsequent save).
+   * Computed lazily from the previous rendered HTML. Null for create events, when
+   * previous HTML is unavailable (patchesChanged reload cycle or race with a subsequent save),
+   * and for a subscriber sent released versions, since only latest versions keep that history.
    */
   changedHtmlSelectors?: Maybe<Array<Scalars['String']['output']>>;
   /** create or update. */
@@ -4057,6 +4143,19 @@ export type SetConfigStringValueSuccess = {
   configValue: AdminConfigStringValue;
 };
 
+export type SetFederationSecretAcceptGuestsInput = {
+  acceptGuests: Scalars['Boolean']['input'];
+  id: Scalars['Int64']['input'];
+};
+
+export type SetFederationSecretAcceptGuestsOrErrorPayload = ErrorPayload | SetFederationSecretAcceptGuestsPayload;
+
+export type SetFederationSecretAcceptGuestsPayload = {
+  __typename?: 'SetFederationSecretAcceptGuestsPayload';
+  acceptGuests: Scalars['Boolean']['output'];
+  id: Scalars['Int64']['output'];
+};
+
 export type SetPatreonTierSubgraphsInput = {
   subgraphIds: Array<Scalars['Int64']['input']>;
   tierId: Scalars['Int64']['input'];
@@ -4230,8 +4329,15 @@ export type Subscription = {
   __typename?: 'Subscription';
   currentTime: Scalars['String']['output'];
   /**
-   * X-Api-Key header required.
+   * Needs an instance API key, a webhook token or a signed-in session.
    * Subscribe to note changes with glob filtering (doublestar).
+   *
+   * What a subscriber is sent:
+   *   - instance API key: every matching change, latest versions
+   *   - admin session, webhook token: the notes it may read, latest versions
+   *   - any other signed-in reader: the notes it may read, in the version the
+   *     site shows readers (live, or latest when the site shows draft versions);
+   *     a note with no such version is not announced
    *
    * Filter logic (per-change within the batch):
    *   - change passes if: MatchesAny(path, includePatterns) && !MatchesAny(path, excludePatterns)

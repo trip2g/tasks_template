@@ -54,10 +54,41 @@
 [trip2gtasks_boards_people] {
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: var(--mol_gap_text);
-	padding: 0 var(--mol_gap_text) var(--mol_gap_block);
+	gap: var(--mol_gap_block);
+	padding: 0 0 var(--mol_gap_block);
+}
+
+[trip2gtasks_boards_person] {
+	padding: 0;
+	min-width: 0;
 }
 
 [trip2gtasks_boards_people_label] {
 	color: var(--mol_theme_shade);
+}
+
+[trip2gtasks_boards][airkit_air][mol_theme],
+[trip2gtasks_boards][airkit_air][mol_theme] [trip2gtasks_boards_head] {
+	background: var(--airkit_mid);
+	color: var(--airkit_text);
+}
+
+[trip2gtasks_boards][airkit_air] [trip2gtasks_boards_row][mol_link] {
+	background: var(--airkit_card);
+	color: var(--airkit_text);
+	box-shadow: var(--trip2gtasks_shadow_sm);
+	border-radius: var(--airkit_radius);
+}
+
+[trip2gtasks_boards][airkit_air] [trip2gtasks_boards_row][mol_link]:is(:hover, :focus-visible) {
+	background: var(--airkit_hover);
+}
+
+[trip2gtasks_boards][airkit_air] [trip2gtasks_boards_board_cell] [mol_labeler_content] {
+	color: var(--airkit_link);
+}
+
+[trip2gtasks_boards][airkit_air] [trip2gtasks_boards_row]:is(:hover, :focus-visible) [trip2gtasks_boards_board_cell] [mol_labeler_content] {
+	text-decoration: underline;
+	text-underline-offset: .2em;
 }
