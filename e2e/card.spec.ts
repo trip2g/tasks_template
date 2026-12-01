@@ -57,7 +57,7 @@ test.describe('the done checkbox on a card', () => {
 		await expect.poll(() => titlesIn(page, 'Done')).toContain(title)
 		expect(await titlesIn(page, 'Inbox')).not.toContain(title)
 		await expect(card(page, title).locator('[trip2gtasks_board_card_check]')).toHaveAttribute('aria-checked', 'true')
-		await expect(board(page).locator('[trip2gtasks_board_task_page]')).toHaveCount(0)
+		await expect(board(page).locator('[trip2gtasks_board_task]')).toHaveCount(0)
 
 		await reload(page)
 		expect(await titlesIn(page, 'Done')).toContain(title)
@@ -150,7 +150,8 @@ test.describe('the edit-card modal', () => {
 		await openEditor(page)
 
 		await type(editor(page).locator('[trip2gtasks_board_editor_title]'), 'Offline mode for tasks')
-		await editor(page).locator('[trip2gtasks_board_editor_status]').getByText('Blocked', { exact: true }).click()
+		await editor(page).locator('[trip2gtasks_board_editor_status]').click()
+		await board(page).locator('[mol_select_option_row]').getByText('Blocked', { exact: true }).click()
 		await editor(page).locator('[trip2gtasks_board_editor_owner_check]').filter({ hasText: 'Priya' }).click()
 		await type(editor(page).locator('[trip2gtasks_board_editor_due]'), '2027-03-15')
 		await type(editor(page).locator('[trip2gtasks_board_editor_blocked]'), 'needs the sync design')

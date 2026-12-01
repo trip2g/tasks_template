@@ -22,6 +22,13 @@
   shadows.
 - The board follows the system theme until the menu switches it; before, it
   was dark wherever the system was light.
+- A click on a card opens the task in a window over the board instead of a
+  page beside it: the status as a list, the pencil, Open, and the note's text
+  without the site's header, footer or sidebars. The window and the edit
+  window put `?task=` and `?edit=` in the address: Back closes them, and a
+  link opens them.
+- The status is picked from a list, in the task window and in the edit
+  window; before, it was a row of tabs that did not fit longer column names.
 - A column is at least 16rem wide (85% of the screen on a phone); before, it
   shrank to 14rem and a card's title and pills wrapped word by word.
 - Tasks live apart from boards. A board is a note with no cards; a note query

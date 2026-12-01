@@ -1,0 +1,5 @@
+query ($input: NoteInput!) {
+  note(input: $input) {
+    html
+  }
+}

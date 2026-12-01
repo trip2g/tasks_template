@@ -160,7 +160,7 @@ namespace $.$$ {
 				this.Swipe_hint(),
 				this.Columns(),
 				...this.cancelled_count() ? [this.Cancelled()] : [],
-				...this.editor_draft() ? [this.Editor()] : [],
+
 			]
 		}
 
@@ -482,18 +482,76 @@ namespace $.$$ {
 			return String(index % accent_buckets)
 		}
 
-		@$mol_mem
 		task_opened(next?: string) {
-			return next ?? ''
+			if (next !== undefined) this.route('task', next)
+			return $trip2gtasks_board_param_from(this.location_search(), 'task')
 		}
 
 		override task_close() {
 			this.task_opened('')
+			return null
+		}
+
+		task_showing() {
+			const path = this.task_opened()
+			return Boolean(path) && this.card_map().has(path)
+		}
+
+		override task_key(event?: KeyboardEvent) {
+			if (event?.key === 'Escape' && !this.editor_draft()) this.task_close()
+			return null
 		}
 
 		override board_pages() {
+			return [
+				this.Board_page(),
+				...this.task_showing() ? [this.Task()] : [],
+				...this.editor_draft() ? [this.Editor()] : [],
+			]
+		}
+
+		override auto() {
+			this.history_watch()
+			return super.auto()
+		}
+
+		@$mol_mem
+		location_search(next?: string) {
+			return next ?? $trip2gtasks_env_search()
+		}
+
+		@$mol_mem
+		history_watch() {
+			new this.$.$mol_after_tick(() => this.editor_follow())
+			return $trip2gtasks_env_on_history(() => {
+				this.location_search($trip2gtasks_env_search())
+				this.editor_follow()
+			})
+		}
+
+		route(name: string, value: string) {
+			const search = $trip2gtasks_env_search()
+			if ($trip2gtasks_board_param_from(search, name) === value) return
+			if (value) $trip2gtasks_env_push_search($trip2gtasks_board_param_search(search, name, value), name)
+			else if ($trip2gtasks_env_pushed() === name) $trip2gtasks_env_back()
+			else $trip2gtasks_env_replace_search($trip2gtasks_board_param_search(search, name, ''))
+			this.location_search($trip2gtasks_env_search())
+		}
+
+		editor_follow() {
+			if (!this.editable()) return
+			const wanted = $trip2gtasks_board_param_from(this.location_search(), 'edit')
+			const draft = this.editor_draft()
+			if (!wanted && draft) this.editor_draft(null)
+			if (wanted && draft?.path !== wanted) $mol_wire_async(this).editor_open(wanted)
+		}
+
+		@$mol_mem
+		task_html() {
 			const path = this.task_opened()
-			return path && this.card_map().has(path) ? [this.Board_page(), this.Task_page()] : [this.Board_page()]
+			if (!path) return ''
+			const note = $trip2gtasks_board_note({ input: { path: this.card(path).permalink, referer: '' } }, { revalidate: false }).note
+			return note?.html ?? ''
 		}
 
 		override task_title() {
@@ -733,6 +791,7 @@ namespace $.$$ {
 				error: '',
 			})
 
+			this.route('edit', path)
 			this.Editor_title().focused(true)
 		}
 
@@ -848,6 +907,7 @@ namespace $.$$ {
 
 		override editor_close() {
 			this.editor_draft(null)
+			this.route('edit', '')
 			return null
 		}
 

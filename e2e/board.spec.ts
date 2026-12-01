@@ -128,13 +128,12 @@ test.describe('the board as the demo shows it', () => {
 		expect(await titlesIn(page, 'Done')).toContain('Renew the developer certificate')
 	})
 
-	test('a card opened beside the board moves to Done from the status switch', async ({ page }) => {
+	test('a card opened over the board moves to Done from the status list', async ({ page }) => {
 		await open(page)
 
 		await card(page, 'Add the dark theme').click()
-		const move = board(page).locator('[trip2gtasks_board_task_move]').getByText('Done', { exact: true })
-		await move.waitFor()
-		await move.click()
+		await board(page).locator('[trip2gtasks_board_task_move]').click()
+		await board(page).locator('[mol_select_option_row]').getByText('Done', { exact: true }).click()
 
 		await expect.poll(() => titlesIn(page, 'Done')).toContain('Add the dark theme')
 		expect(await titlesIn(page, 'Planned')).not.toContain('Add the dark theme')

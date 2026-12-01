@@ -1,0 +1,48 @@
+[trip2gtasks_note] {
+	display: block;
+	line-height: 1.5;
+}
+
+[trip2gtasks_note] h1,
+[trip2gtasks_note] h2,
+[trip2gtasks_note] h3 {
+	margin: .5em 0 .25em;
+	line-height: 1.25;
+}
+
+[trip2gtasks_note] h1 {
+	font-size: 1.5rem;
+}
+
+[trip2gtasks_note] h2 {
+	font-size: 1.25rem;
+}
+
+[trip2gtasks_note] p,
+[trip2gtasks_note] ul,
+[trip2gtasks_note] ol,
+[trip2gtasks_note] pre,
+[trip2gtasks_note] blockquote,
+[trip2gtasks_note] table {
+	margin: 0 0 .75em;
+}
+
+[trip2gtasks_note] a {
+	color: var(--mol_theme_control);
+}
+
+[trip2gtasks_note] img {
+	max-width: 100%;
+}
+
+[trip2gtasks_note] pre,
+[trip2gtasks_note] code {
+	font-family: monospace;
+	background: var(--airkit_idle_tint);
+	border-radius: .25rem;
+}
+
+[trip2gtasks_note] pre {
+	padding: .75em;
+	overflow-x: auto;
+}

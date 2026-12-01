@@ -8,8 +8,7 @@
 	flex: 1 1 auto;
 }
 
-[trip2gtasks_board_board_page_head][mol_page_head],
-[trip2gtasks_board_task_page_head][mol_page_head] {
+[trip2gtasks_board_board_page_head][mol_page_head] {
 	flex-wrap: wrap;
 	align-items: center;
 	min-height: calc(var(--trip2gtasks_corner_top) + var(--trip2gtasks_corner_height));
@@ -17,22 +16,18 @@
 }
 
 [trip2gtasks_board_board_page_title],
-[trip2gtasks_board_task_page_title],
-[trip2gtasks_board_board_page_tools],
-[trip2gtasks_board_task_page_tools] {
+[trip2gtasks_board_board_page_tools] {
 	min-height: var(--trip2gtasks_corner_height);
 	align-items: center;
 	padding-top: 0;
 	padding-bottom: 0;
 }
 
-[trip2gtasks_board_board_page_title],
-[trip2gtasks_board_task_page_title] {
+[trip2gtasks_board_board_page_title] {
 	padding-left: 0;
 }
 
-[trip2gtasks_board_board_page_body_content][mol_page_body_content],
-[trip2gtasks_board_task_page_body_content][mol_page_body_content] {
+[trip2gtasks_board_board_page_body_content][mol_page_body_content] {
 	padding-left: 0;
 	padding-right: 0;
 }
@@ -41,8 +36,7 @@
 [trip2gtasks_board_signin],
 [trip2gtasks_board_swipe_hint],
 [trip2gtasks_board_cancelled],
-[trip2gtasks_board_columns],
-[trip2gtasks_board_task_move] {
+[trip2gtasks_board_columns] {
 	margin-left: 0;
 	padding-left: 0;
 }
@@ -130,18 +124,73 @@
 	gap: var(--mol_gap_space);
 }
 
-[trip2gtasks_board_task_page] {
-	flex: 0 0 min(40rem, 100%);
+[trip2gtasks_board_task] {
+	position: fixed;
+	inset: 0;
+	z-index: 9;
+	align-items: center;
+	justify-content: center;
+	padding: var(--airkit_gutter);
 }
 
-[trip2gtasks_board_task_move] {
+[trip2gtasks_board_task_backdrop] {
+	position: absolute;
+	inset: 0;
+	background: var(--trip2gtasks_backdrop);
+}
+
+[trip2gtasks_board_task_sheet] {
+	position: relative;
+	flex-direction: column;
+	flex: 0 1 56rem;
+	max-width: 56rem;
+	max-height: 100%;
+	gap: var(--mol_gap_block);
+	padding: 1.25rem;
+	border-radius: calc(var(--airkit_radius) * 2);
+	background: var(--airkit_card);
+	color: var(--airkit_text);
+	box-shadow: var(--trip2gtasks_shadow_lg);
+}
+
+[trip2gtasks_board_task_head] {
 	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--mol_gap_block);
 }
 
-[trip2gtasks_board_task_frame] {
-	min-height: 75vh;
-	width: 100%;
-	border-radius: var(--mol_gap_round);
+[trip2gtasks_board_task_title] {
+	flex: 1 1 12rem;
+	min-width: 0;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+[trip2gtasks_board_task_tools] {
+	align-items: center;
+	flex: 0 0 auto;
+}
+
+[trip2gtasks_board_task_move_field] {
+	flex: 0 0 auto;
+}
+
+[trip2gtasks_board_task_content] {
+	flex: 0 1 auto;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+	border: 1px solid var(--mol_theme_line);
+	border-radius: var(--airkit_radius);
+	background: var(--airkit_mid);
+}
+
+[trip2gtasks_board_task_note] {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding: var(--mol_gap_block) 1.25rem;
+	max-width: 48rem;
 }
 
 [trip2gtasks_board_card_body]:hover {
@@ -162,13 +211,11 @@
 		scroll-snap-align: start;
 	}
 
-	[trip2gtasks_board_board_page_head][mol_page_head],
-	[trip2gtasks_board_task_page_head][mol_page_head] {
+	[trip2gtasks_board_board_page_head][mol_page_head] {
 		padding-right: var(--trip2gtasks_gutter);
 	}
 
-	[trip2gtasks_board_board_page_title],
-	[trip2gtasks_board_task_page_title] {
+	[trip2gtasks_board_board_page_title] {
 		flex: 1 1 0;
 		margin-right: calc(var(--trip2gtasks_corner_reserve) - var(--trip2gtasks_gutter));
 	}
@@ -185,6 +232,19 @@
 	[trip2gtasks_board_owner_trigger][mol_button_minor],
 	[trip2gtasks_board_owner_option_label][mol_dimmer] {
 		padding-left: 0;
+	}
+
+	[trip2gtasks_board_task] {
+		padding: 0;
+	}
+
+	[trip2gtasks_board_task_sheet] {
+		min-width: 0;
+		width: 100%;
+		height: 100%;
+		border-radius: 0;
+		padding: var(--trip2gtasks_gutter);
+		padding-top: calc(var(--trip2gtasks_corner_top) + var(--trip2gtasks_corner_height) + var(--mol_gap_block));
 	}
 
 }
@@ -517,4 +577,22 @@
 [trip2gtasks_board_card_check][mol_check_checked="true"] > [mol_check_box_icon] {
 	background: var(--airkit_ok);
 	color: var(--airkit_card);
+}
+
+[trip2gtasks_board] > [trip2gtasks_board_task],
+[trip2gtasks_board] > [trip2gtasks_board_editor] {
+	position: fixed;
+	max-width: none;
+	min-height: 0;
+	max-height: none;
+	scroll-snap-align: none;
+	box-shadow: none;
+	background: none;
+}
+
+[trip2gtasks_board] > [trip2gtasks_board_task]::before,
+[trip2gtasks_board] > [trip2gtasks_board_task]::after,
+[trip2gtasks_board] > [trip2gtasks_board_editor]::before,
+[trip2gtasks_board] > [trip2gtasks_board_editor]::after {
+	display: none;
 }
