@@ -46,3 +46,21 @@
 	padding: .75em;
 	overflow-x: auto;
 }
+
+[trip2gtasks_board] [trip2gtasks_note] {
+	color: var(--airkit_text);
+}
+
+[trip2gtasks_board] [trip2gtasks_note] a {
+	color: var(--airkit_link);
+	text-decoration: underline;
+	text-underline-offset: .2em;
+}
+
+[trip2gtasks_board] [trip2gtasks_note] a:is(:hover, :focus-visible) {
+	color: var(--airkit_accent_strong);
+}
+
+[trip2gtasks_board] [trip2gtasks_note] blockquote {
+	color: var(--airkit_shade);
+}
