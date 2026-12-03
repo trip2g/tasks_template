@@ -25,6 +25,9 @@ done: [Done]
   `?owner=<name>` in the address; a second click clears it. The numbers
   above the columns follow. A link with `?owner=` opens a board already
   filtered.
+- **`points`** lists the estimates a card may take, `[0, 1, 2, 3, 5, 8]`
+  when absent; `iteration_days` (7) and `velocity_iterations` (3) shape the
+  velocity. See `points.md`.
 - **The page of all boards** is a note with `layout: boards`. It lists every
   note that has `tasks_columns`, with counts per status, overdue, without
   owner, and boards that need a decision first. Its «People» line links

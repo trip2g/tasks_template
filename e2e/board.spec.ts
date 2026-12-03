@@ -131,7 +131,7 @@ test.describe('the board as the demo shows it', () => {
 	test('a card opened over the board moves to Done from the status list', async ({ page }) => {
 		await open(page)
 
-		await card(page, 'Add the dark theme').click()
+		await card(page, 'Add the dark theme').locator('[trip2gtasks_board_card_title]').click()
 		await board(page).locator('[trip2gtasks_board_task_move]').click()
 		await board(page).locator('[mol_select_option_row]').getByText('Done', { exact: true }).click()
 

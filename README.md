@@ -14,7 +14,10 @@ changes one line in the task note.
   dragging a card sets its `status`, and
   dropping it on another card puts it before that card (`order`). A checkbox
   marks a card done, a pencil opens a modal that edits the note, and a column
-  has an add button. These need an admin session; a guest sees the board only.
+  has an add button. A card shows its estimate in points as bars, a click on
+  them picks another value; a column head sums the points, and the header
+  shows the board's velocity. Changes need an admin session; a guest sees the
+  board only.
 - `layout: boards` — every board on one page, with counts per status,
   overdue, without owner, without due date; boards that need a decision first;
   a line of people, each linking to a board filtered to them.
@@ -69,7 +72,8 @@ disposition: active
 | `project` | what the example boards filter by; any field can be filtered on |
 | `blocked` | why the task cannot move; shown on the card in any column |
 | `disposition` | `active` (default), `paused` (marked on the card), `cancelled` (hidden, counted), `completed` |
-| `done` | `YYYY-MM-DD` the task was finished; decides when it folds away |
+| `done` | `YYYY-MM-DD` the task was finished; decides when it folds away and which iteration of the velocity it counts in |
+| `points` | the estimate, one of the board's `points`; absent means not estimated, shown as «?» |
 
 **An empty field is an absent key.** Leave `owner`, `due` or `blocked` out when
 there is nothing to say; do not write a placeholder such as «not assigned».
@@ -98,6 +102,9 @@ tasks_filter:
 | `tasks_query` | `"[[tasks_board]]"` | the note query that picks the cards |
 | `done` | the last column | statuses that count as finished, e.g. `[Done, Dropped]` |
 | `metrics` | Active, Overdue, Blocked | the counts above the columns, see Metrics below |
+| `points` | `[0, 1, 2, 3, 5, 8]` | the estimates a card may take, sorted and unique, see Points and velocity below |
+| `iteration_days` | `7` | the length of an iteration; iterations start on a Monday |
+| `velocity_iterations` | `3` | how many complete iterations the velocity averages |
 
 The filter is data: the board hands it to the query as `params.filter`, and
 the same query serves every board.
@@ -128,6 +135,35 @@ flag in `flags(n)` in `queries/tasks_board.md`, for example
 `no_owner: open && field(n, 'owner') == '',`, and one entry in the board's
 `metrics`. One query serves the cards and the counts, because trip2g runs
 at most two note queries per request.
+
+### Points and velocity
+
+A task is estimated in points, the way Pivotal Tracker did it: `points: 3`
+in its frontmatter. The board's `points` lists the values a card may take,
+`[0, 1, 2, 3, 5, 8]` unless the board names its own, e.g.
+`points: [1, 2, 4, 8]`.
+
+- **A card** shows its estimate as bars that grow left to right: one bar per
+  value of the list above zero, as many filled as the estimate reaches; on
+  the default list 1 fills one bar and 8 fills five, 0 fills none. A task
+  without points shows «?». A value the list does not have, say 13 after the
+  board changed its list, shows as the number on an amber ground and still
+  counts.
+- **A click on the bars** opens the values under the card; a click on one
+  writes `points` into the task note the way a move writes `status`, «?»
+  removes the key.
+- **A column head** shows the sum of the points of its cards.
+- **Velocity** sits beside the owner list: the points of the tasks finished
+  in the last `velocity_iterations` complete iterations, averaged and rounded
+  down. The iteration in progress does not count. A click opens the last
+  eight iterations as bars, the average as a line across them, and how many
+  tasks were finished without points: they count as zero, so a velocity is
+  only as good as the estimates.
+
+A task counts in the iteration of its `done` date, which the board writes
+when a card enters the done column and removes when it leaves it; a finished
+task without `done` is not counted. Velocity and column sums follow the
+owner filter and the search, like the metrics.
 
 ### One person's tasks
 
@@ -165,7 +201,7 @@ returns, as long as it has this shape:
   "tasks": [
     { "path": "tasks/a.md", "title": "…", "permalink": "/tasks/a", "status": "Planned",
       "owner": "", "project": "", "due": "", "due_date": false, "overdue": false,
-      "blocked": "", "disposition": "active", "done": "" }
+      "blocked": "", "disposition": "active", "done": "", "points": "" }
   ]
 }
 ```
@@ -220,8 +256,11 @@ scripts/task-validator-lists validators/task.md \
 A task is flagged for a status no board has, a due date that is not
 `YYYY-MM-DD`, an owner outside the list, a blocking status without a reason
 in `blocked`, and a `status_conflict` left by a migration. A board is
-flagged for `done` that is not a list of its columns and for a `metrics`
-entry without a label or with a flag the board query does not compute.
+flagged for `done` that is not a list of its columns, for a `metrics`
+entry without a label or with a flag the board query does not compute,
+for `points` that are not non-negative numbers sorted and unique, and for
+an `iteration_days` or `velocity_iterations` that is not a whole number of
+1 or more. A task's `points` that is not a number is a warning.
 The messages show in the sync output, in the admin dashboard and in
 `trip2g lint`. An empty list switches its check off.
 
@@ -277,13 +316,14 @@ and runs the vault sync before and after each write:
 ```bash
 python3 tasks.py new --title "Pick a sending day" --project Newsletter
 python3 tasks.py status "tasks/Newsletter/Pick a sending day.md" Planned
+python3 tasks.py points "tasks/Newsletter/Pick a sending day.md" 2
 python3 tasks.py board --project Newsletter --columns "Inbox,Planned,In progress,Done"
 python3 tasks.py lint --heading "Needs a decision"
 python3 tasks.py clean --placeholder "not assigned" --placeholder "none" --dry-run
 ```
 
-It refuses an invented due date and refuses to close a task without
-`--evidence`. See `skills/tasks-board/SKILL.md`.
+It refuses an invented due date, points off the board's list, and closing a
+task without `--evidence`. See `skills/tasks-board/SKILL.md`.
 
 ## From kanban-plugin boards
 

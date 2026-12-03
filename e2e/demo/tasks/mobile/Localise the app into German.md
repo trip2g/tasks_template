@@ -3,6 +3,7 @@ title: "Localise the app into German"
 type: task
 project: "Mobile app"
 status: "Planned"
+points: 2
 priority: low
 owner: "Marcus"
 due: 2027-03-01

@@ -3,6 +3,7 @@ title: "Design the onboarding screens"
 type: task
 project: "Mobile app"
 status: "Done"
+points: 3
 owner: "Elena"
 disposition: completed
 done: 2026-10-04

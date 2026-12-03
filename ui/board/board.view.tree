@@ -6,6 +6,21 @@ $trip2gtasks_board $mol_book2
 	Board_page $mol_page
 		title <= board_title \
 		tools /
+			<= Velocity $mol_pick
+				hint <= velocity_hint @ \Points done per iteration
+				trigger_content / <= velocity_title \
+				bubble_content / <= Velocity_panel $mol_list
+					rows /
+						<= Velocity_heading $mol_view
+							sub / <= velocity_heading \
+						<= Velocity_plot $mol_view
+							sub <= velocity_plot /
+						<= Velocity_labels $mol_view
+							sub <= velocity_labels /
+						<= Velocity_summary $mol_paragraph
+							title <= velocity_summary \
+						<= Velocity_unestimated $mol_paragraph
+							title <= velocity_unestimated \
 			<= Owner $mol_select
 				hint @ \Owner
 				value? <=> owner_filter? \
@@ -20,6 +35,20 @@ $trip2gtasks_board $mol_book2
 		tone <= problem_tone \bad
 	Metrics $mol_view
 		sub <= metric_views /
+	Velocity_bar* $mol_view
+		attr *
+			title <= velocity_bar_hint* \
+		style *
+			height <= velocity_bar_height* \
+	Velocity_average $mol_view
+		style *
+			bottom <= velocity_average_bottom \
+	Velocity_label* $mol_view
+		sub /
+			<= Velocity_points* $mol_view
+				sub / <= velocity_points* \
+			<= Velocity_date* $mol_view
+				sub / <= velocity_date* \
 	Metric* $airkit_pill
 		title <= metric_title* \
 		tone <= metric_tone* \neutral
@@ -43,6 +72,10 @@ $trip2gtasks_board $mol_book2
 		sub /
 			<= Column_title* $mol_view
 				sub / <= column_title* \
+			<= Column_points* $mol_view
+				attr *
+					title <= column_points_hint @ \Points of the cards in this column
+				sub / <= column_points* \
 			<= Column_count* $mol_view
 				sub / <= column_count* \
 	Add* $mol_view
@@ -87,7 +120,7 @@ $trip2gtasks_board $mol_book2
 						enabled <= editable
 						hint <= done_hint @ \Done
 					<= Card_main* $mol_view
-						sub /
+						sub <= card_main_sub* /
 							<= Card_title* $mol_view
 								sub / <= card_title* \
 							<= Card_marks* $mol_view
@@ -97,6 +130,35 @@ $trip2gtasks_board $mol_book2
 						hint <= edit_hint @ \Edit the task
 						click? <=> card_edit*? null
 						sub / <= Card_edit_icon* $mol_icon_pencil
+	Card_head* $mol_view
+		sub <= card_head_sub* /
+	Points_mark* $mol_button_minor
+		enabled <= editable
+		hint <= card_points_hint* \
+		attr *
+			^
+			trip2gtasks_board_points <= card_points_kind* \
+		click? <=> points_toggle*? null
+		sub <= card_points_sub* /
+	Points_bars* $trip2gtasks_bars
+		total <= points_total 5
+		filled <= card_points_filled* 0
+	Points_text* $mol_view
+		sub / <= card_points_text* \
+	Points_picker* $mol_view
+		sub <= points_options* /
+	Points_option* $mol_button_minor
+		hint <= points_option_hint* \
+		attr *
+			^
+			trip2gtasks_board_points_current <= points_option_current* false
+		click? <=> points_pick*? null
+		sub <= points_option_sub* /
+			<= Points_option_bars* $trip2gtasks_bars
+				total <= points_total
+				filled <= points_option_filled* 0
+			<= Points_option_title* $mol_view
+				sub / <= points_option_title* \
 	Owner_mark* $airkit_pill
 		title <= card_owner* \
 		tone <= card_owner_tone* \neutral
@@ -236,6 +298,15 @@ $trip2gtasks_board $mol_book2
 	Editor_owner_check* $mol_check_box
 		title <= editor_owner_name* \
 		checked? <=> editor_owner_on*? false
+	points_unit_label @ \{points} pts
+	points_hint_label @ \Points: {points}
+	points_none_hint @ \Not estimated: click to pick points
+	velocity_title_label @ \Velocity {points}
+	velocity_week_label @ \Points done per week
+	velocity_days_label @ \Points done per {days}-day iteration
+	velocity_summary_label @ \Velocity {points}: the average of the last {count} complete iterations.
+	velocity_unestimated_label @ \Finished without points: {count}
+	velocity_bar_label @ \From {start}: {points} pts
 	active_label @ \Active
 	overdue_metric_label @ \Overdue
 	blocked_metric_label @ \Blocked

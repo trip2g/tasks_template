@@ -3,6 +3,7 @@ title: "Renew the developer certificate"
 type: task
 project: "Mobile app"
 status: "Blocked"
+points: 1
 priority: high
 owner: "Marcus"
 due: 2026-11-15

@@ -12,6 +12,9 @@ S=${HERMES_HOME:-/opt/data}/skills/tasks-board/scripts/tasks.py
 
 python3 $S new --title "Fix the contact form" --project Website --source "[[chats/2026-11-23]]"
 python3 $S new --title "Write the December issue" --project Newsletter --owner Sam --due 2026-12-01
+python3 $S new --title "Fix the contact form" --project Website --points 2
+python3 $S points "tasks/Website/Fix the contact form.md" 3
+python3 $S points "tasks/Website/Fix the contact form.md" none
 python3 $S status "tasks/Website/Fix the contact form.md" "In progress"
 python3 $S status "tasks/Website/Fix the contact form.md" Done --evidence 'Maya: "fixed and deployed"'
 python3 $S board --project Website --columns "Inbox,Planned,In progress,Blocked,Done"
@@ -44,6 +47,11 @@ data. An empty section says `Nothing.`
   named them, the due date only when someone named a date. Otherwise leave
   the key out: `lint` will put the task in front of a person, which is the
   point.
+- **Never write points on your own guess.** Propose an estimate and say
+  why, then write it with `--points` or `points` only after the person
+  agrees or names another value. Unsure, or nobody answered: leave it out;
+  the card shows «?». `tasks.py` refuses a value that is not one of the
+  board's `points`. See `points.md`.
 - **Close a task only on the owner's word or a link to the result.** The
   script refuses the done column without `--evidence`, and writes the
   evidence and the date into the note.

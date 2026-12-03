@@ -40,6 +40,10 @@ local conflict = values(std.get(meta, 'status_conflict', null));
   then [{level: 'error', msg: 'status "' + status + '" needs a reason in blocked'}]
   else []
 ) + (
+  if std.objectHas(meta, 'points') && meta.points != null && !(std.isNumber(meta.points) && meta.points >= 0)
+  then [{level: 'warning', msg: 'points must be a number such as 3, so the board and its velocity count it'}]
+  else []
+) + (
   if std.objectHas(meta, 'blocked') && meta.blocked != null && !std.isString(meta.blocked)
   then [{level: 'error', msg: 'blocked must be text: the reason the task cannot move'}]
   else []

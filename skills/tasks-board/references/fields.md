@@ -16,7 +16,8 @@ or `blocked` out rather than writing «not set».
 | `blocked` | text: what the task waits for | the card, the `blocked` flag |
 | `priority` | text, e.g. `High` | the card |
 | `disposition` | `active` (default), `paused`, `cancelled`, `completed` | `cancelled` hides the card |
-| `done` | `YYYY-MM-DD` the task reached a done status | folding of old done cards |
+| `done` | `YYYY-MM-DD` the task reached a done status | folding of old done cards, the iteration it counts in for velocity |
+| `points` | a number from the board's `points`, by default 0, 1, 2, 3, 5, 8 | the card's bars, the column sum, velocity; see `points.md` |
 | `order` | a number | the position inside a column; written by drag |
 | `status_conflict` | a list of statuses | left by the migration when boards disagreed; remove it once `status` is set |
 | `source` | a wiki link | where the task came from, e.g. an import |

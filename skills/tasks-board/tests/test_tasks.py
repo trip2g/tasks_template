@@ -74,6 +74,29 @@ class Commands(unittest.TestCase):
         out = run(self.vault, 'new', '--title', 'X', '--project', 'Website', '--due', 'next week')
         self.assertNotEqual(out.returncode, 0)
 
+    def test_new_task_takes_points_from_the_board(self):
+        out = run(self.vault, 'new', '--title', 'Order business cards', '--project', 'Website', '--points', '5')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        note = (self.vault / 'tasks' / 'Website' / 'Order business cards.md').read_text()
+        self.assertIn('points: 5\n', note)
+
+    def test_new_task_refuses_points_off_the_board(self):
+        out = run(self.vault, 'new', '--title', 'X', '--project', 'Website', '--points', '4')
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn('0, 1, 2, 3, 5, 8', out.stderr)
+
+    def test_points_follow_the_board_list(self):
+        board = self.vault / 'boards' / 'Website.md'
+        board.write_text(board.read_text().replace('layout: tasks\n', 'layout: tasks\npoints: [1, 2, 4, 8]\n'))
+        path = 'tasks/website/Collect testimonials.md'
+        out = run(self.vault, 'points', path, '4')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('points: 4\n', (self.vault / path).read_text())
+        self.assertNotEqual(run(self.vault, 'points', path, '3').returncode, 0)
+        out = run(self.vault, 'points', path, 'none')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertNotIn('points:', (self.vault / path).read_text())
+
     def test_status_changes_one_line(self):
         path = 'tasks/website/Collect testimonials.md'
         before = (self.vault / path).read_text()
