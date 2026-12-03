@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- «Обнови доску» in the skill means installing a newer release, not showing
+  the board.
+- `tasks.py board` writes `free: true`, so a board opens for anyone with its link.
+- `tasks.py new` puts the card in the first column of the project's board.
+- The skill finds its script under `roles/packages/` or `skills/`.
+
 ## 0.3.0
 
 - Points, as in Pivotal Tracker. A task carries `points`; a board lists the

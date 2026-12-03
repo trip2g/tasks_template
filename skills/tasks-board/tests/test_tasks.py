@@ -70,6 +70,19 @@ class Commands(unittest.TestCase):
         self.assertNotIn('due:', note)
         self.assertIn('status: "Inbox"\n', note)
 
+    def test_new_task_starts_in_the_first_column_of_its_board(self):
+        out = run(self.vault, 'board', '--project', 'Hiring', '--columns', 'Новые,В работе,Готово')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        out = run(self.vault, 'new', '--title', 'Call Anna', '--project', 'Hiring')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        note = (self.vault / 'tasks' / 'Hiring' / 'Call Anna.md').read_text()
+        self.assertIn('status: "Новые"\n', note)
+
+    def test_new_task_takes_an_explicit_status(self):
+        out = run(self.vault, 'new', '--title', 'Y', '--project', 'Website', '--status', 'Planned')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('status: "Planned"\n', (self.vault / 'tasks' / 'Website' / 'Y.md').read_text())
+
     def test_new_task_refuses_a_due_that_is_not_a_date(self):
         out = run(self.vault, 'new', '--title', 'X', '--project', 'Website', '--due', 'next week')
         self.assertNotEqual(out.returncode, 0)
@@ -139,7 +152,7 @@ class Commands(unittest.TestCase):
         out = run(self.vault, 'board', '--project', 'Hiring', '--columns', 'Новые,В работе,Готово')
         self.assertEqual(out.returncode, 0, out.stderr)
         note = (self.vault / 'boards' / 'Hiring.md').read_text()
-        self.assertEqual(note, '---\ntitle: "Hiring"\nlayout: tasks\ntasks_filter:\n  project: "Hiring"\ntasks_columns: ["Новые", "В работе", "Готово"]\n---\n# Hiring\n')
+        self.assertEqual(note, '---\ntitle: "Hiring"\nlayout: tasks\nfree: true\ntasks_filter:\n  project: "Hiring"\ntasks_columns: ["Новые", "В работе", "Готово"]\n---\n# Hiring\n')
 
     def test_writes_refuse_to_run_without_the_sync_script(self):
         cmd = [sys.executable, str(SCRIPT), '--vault', str(self.vault), 'lint']
