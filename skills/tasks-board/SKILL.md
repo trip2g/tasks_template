@@ -1,13 +1,20 @@
 ---
 name: tasks-board
-description: "Tasks, board, kanban, status, PM: one note per task, boards as views."
-version: 0.3.0
+description: "Обнови доску, задачи, board, kanban, status, PM: one note per task, boards as views. «Обнови доску» means a newer release of this skill, see below."
+version: 0.3.1
 ---
 
 # Tasks and boards
 
 Use this skill when someone asks about tasks, a board, a kanban, a status,
 who does what, what is late, or wants a board for a project or a person.
+
+**«Обнови мне доску», «обнови доску», «update the board» mean: install a newer
+release of this skill, not «show the board».** Look up the newest `tasks-board`
+release the way the `skill-install` skill says and compare its version with
+`version:` above. Newer: tell the person what changes, and install it with
+`skill-install`'s `pull.py` only after their «да». The same: say the board is
+up to date. To show the board's contents, they ask «покажи доску».
 
 A task is a note. A board shows task notes that a note query picks. One task
 can be on many boards; its status lives in the task note only.

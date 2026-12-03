@@ -166,13 +166,15 @@ def cmd_new(args):
         raise SystemExit(f'{note.relative_to(args.vault)} already exists')
     if args.due and not DATE.match(args.due):
         raise SystemExit('--due takes YYYY-MM-DD; leave it out when nobody named a date')
-    points = points_text(args.points, points_allowed(boards_of(args.vault, {'type': 'task', 'project': args.project}))) if args.points else None
+    boards = boards_of(args.vault, {'type': 'task', 'project': args.project})
+    status = args.status or columns_of(boards[0] if boards else {})[0]
+    points = points_text(args.points, points_allowed(boards)) if args.points else None
     lines = [
         '---',
         'title: ' + json.dumps(args.title, ensure_ascii=False),
         'type: task',
         'project: ' + json.dumps(args.project, ensure_ascii=False),
-        'status: ' + json.dumps(args.status, ensure_ascii=False),
+        'status: ' + json.dumps(status, ensure_ascii=False),
     ]
     if args.owner:
         lines.append('owner: ' + json.dumps(args.owner, ensure_ascii=False))
@@ -232,6 +234,7 @@ def cmd_board(args):
         '---',
         'title: ' + json.dumps(args.title or args.project, ensure_ascii=False),
         'layout: tasks',
+        'free: true',
         'tasks_filter:',
         '  project: ' + json.dumps(args.project, ensure_ascii=False),
     ]
@@ -334,7 +337,7 @@ def main():
     new = sub.add_parser('new', help='create a task note')
     new.add_argument('--title', required=True)
     new.add_argument('--project', required=True)
-    new.add_argument('--status', default=DEFAULT_COLUMNS[0])
+    new.add_argument('--status', help='a column of the board; defaults to the first column of the project\'s board')
     new.add_argument('--owner', help='only a person someone named')
     new.add_argument('--due', help='YYYY-MM-DD, only a date someone named')
     new.add_argument('--source', help='a [[link]] to where the task came from')

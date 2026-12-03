@@ -7,8 +7,11 @@ The script works on the local copy of the knowledge base,
 pulls with `/opt/hermes/docker/secondbrain-sync.sh`, then edits, then pushes,
 so a card moved on the website a minute ago is not overwritten.
 
+The skill is installed under `roles/packages/` (by `skill-install`) or under
+`skills/`; the first line below finds whichever exists. Run it once per shell.
+
 ```bash
-S=${HERMES_HOME:-/opt/data}/skills/tasks-board/scripts/tasks.py
+S=$(ls ${HERMES_HOME:-/opt/data}/roles/packages/tasks-board/scripts/tasks.py ${HERMES_HOME:-/opt/data}/skills/tasks-board/scripts/tasks.py 2>/dev/null | head -1)
 
 python3 $S new --title "Fix the contact form" --project Website --source "[[chats/2026-11-23]]"
 python3 $S new --title "Write the December issue" --project Newsletter --owner Sam --due 2026-12-01
@@ -21,6 +24,11 @@ python3 $S board --project Website --columns "Inbox,Planned,In progress,Blocked,
 python3 $S lint --heading "Нужно решение"
 python3 $S clean --placeholder "не назначен" --placeholder "не задано" --dry-run
 ```
+
+`new` puts the card in the first column of the project's board; `--status`
+names another column of that board. `board` writes `free: true` into the board
+note, so everyone who has the link opens it; the board's cards stay as private
+as their own notes.
 
 `clean` removes the keys `owner`, `due`, `blocked`, `priority` and `project`
 of task notes whose value is one of the placeholders. Run it with `--dry-run`
