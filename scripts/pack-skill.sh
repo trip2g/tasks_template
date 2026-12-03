@@ -14,4 +14,5 @@ cp "$repo/_layouts/tasks.html" "$repo/_layouts/boards.html" "$skill/layouts/"
 cp "$repo/queries/tasks_board.md" "$repo/queries/boards_index.md" "$skill/projects/queries/"
 cp "$repo/validators/task.md" "$repo/validators/board.md" "$skill/projects/validators/"
 cp "$repo/patches/tasks_validate.md" "$skill/projects/patches/"
+sed -i 's#\[\[validators/#[[projects/validators/#g' "$skill/projects/patches/tasks_validate.md"
 find "$skill" -type f | sort
