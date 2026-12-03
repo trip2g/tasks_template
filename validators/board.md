@@ -8,7 +8,9 @@ local flags = ['active', 'overdue', 'blocked'];
 local columns = std.get(meta, 'tasks_columns', []);
 local done = std.get(meta, 'done', null);
 local metrics = std.get(meta, 'metrics', null);
+local points = std.get(meta, 'points', null);
 local isText(v) = std.isString(v) && v != '';
+local isCount(v) = std.isNumber(v) && v >= 1 && std.floor(v) == v;
 
 (
   if !std.isArray(columns) || std.length(columns) == 0 || !std.all([isText(c) for c in columns])
@@ -27,6 +29,16 @@ local isText(v) = std.isString(v) && v != '';
   then [{level: 'error', msg: 'tasks_filter must be a map: field → value or list of values'}]
   else []
 ) + (
+  if points == null then []
+  else if !std.isArray(points) || std.length(points) == 0 || !std.all([std.isNumber(p) && p >= 0 for p in points])
+  then [{level: 'error', msg: 'points must be a list of non-negative numbers, e.g. points: [0, 1, 2, 3, 5, 8]'}]
+  else if !std.all([points[i - 1] < points[i] for i in std.range(1, std.length(points) - 1)])
+  then [{level: 'error', msg: 'points must be sorted and unique: ' + std.toString(points)}]
+  else []
+) + std.flattenArrays([
+  if std.objectHas(meta, k) && !isCount(meta[k]) then [{level: 'error', msg: k + ' must be a whole number of 1 or more'}] else []
+  for k in ['iteration_days', 'velocity_iterations']
+]) + (
   if metrics == null then []
   else if !std.isArray(metrics) then [{level: 'error', msg: 'metrics must be a list of {label, flag}'}]
   else std.flattenArrays([

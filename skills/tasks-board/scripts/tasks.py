@@ -12,6 +12,7 @@ import yaml
 
 DEFAULT_COLUMNS = ['Inbox', 'Planned', 'In progress', 'Blocked', 'Done']
 DEFAULT_QUERY = '[[tasks_board]]'
+DEFAULT_POINTS = [0, 1, 2, 3, 5, 8]
 SYNC = '/opt/hermes/docker/secondbrain-sync.sh'
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 OPENING = re.compile(r'^---\r?\n')
@@ -54,18 +55,18 @@ def encode(value, previous):
     return value if plain_safe(value) else json.dumps(value, ensure_ascii=False)
 
 
-def set_field(content, key, value):
+def set_field(content, key, value, number=False):
     end = block_end(content)
     if end < 0:
         raise SystemExit('the note has no frontmatter')
     block = content[:end]
     found = line_pattern(key).search(block)
     if found:
-        line = key + ':' + (found.group(1) or ' ') + encode(value, found.group(2).strip() or None) + found.group(3)
+        line = key + ':' + (found.group(1) or ' ') + (value if number else encode(value, found.group(2).strip() or None)) + found.group(3)
         return block[:found.start()] + line + block[found.end():] + content[end:]
     newline = '\r\n' if '\r\n' in block else '\n'
     closing = re.search(r'(---|\.\.\.)[ \t]*(\r?\n)?$', block)
-    return block[:closing.start()] + key + ': ' + encode(value, None) + newline + block[closing.start():] + content[end:]
+    return block[:closing.start()] + key + ': ' + (value if number else encode(value, None)) + newline + block[closing.start():] + content[end:]
 
 
 def unset_field(content, key):
@@ -121,6 +122,25 @@ def columns_of(meta):
     return [text(c) for c in given] if isinstance(given, list) and given else DEFAULT_COLUMNS
 
 
+def boards_of(vault, meta):
+    return [m for _, _, m in vault_notes(vault) if text(m.get('layout')) == 'tasks' and isinstance(m.get('tasks_filter', {}), dict) and matches(meta, m.get('tasks_filter', {}))]
+
+
+def points_allowed(boards):
+    lists = [b['points'] for b in boards if isinstance(b.get('points'), list) and b['points']]
+    return sorted({p for given in lists for p in given}) if lists else DEFAULT_POINTS
+
+
+def points_text(value, allowed):
+    try:
+        number = float(value)
+    except ValueError:
+        number = None
+    if number is None or number not in allowed:
+        raise SystemExit('points take one of the board\'s values: ' + ', '.join(format(p, 'g') for p in allowed))
+    return format(number, 'g')
+
+
 def sync(args):
     if args.no_sync:
         return
@@ -146,6 +166,7 @@ def cmd_new(args):
         raise SystemExit(f'{note.relative_to(args.vault)} already exists')
     if args.due and not DATE.match(args.due):
         raise SystemExit('--due takes YYYY-MM-DD; leave it out when nobody named a date')
+    points = points_text(args.points, points_allowed(boards_of(args.vault, {'type': 'task', 'project': args.project}))) if args.points else None
     lines = [
         '---',
         'title: ' + json.dumps(args.title, ensure_ascii=False),
@@ -157,6 +178,8 @@ def cmd_new(args):
         lines.append('owner: ' + json.dumps(args.owner, ensure_ascii=False))
     if args.due:
         lines.append('due: ' + args.due)
+    if points is not None:
+        lines.append('points: ' + points)
     lines += ['disposition: active', '---', '# ' + args.title, '']
     if args.source:
         lines += ['Source: ' + args.source, '']
@@ -171,7 +194,7 @@ def cmd_status(args):
     note = args.vault / args.path
     content = note.read_text()
     meta = meta_of(content)
-    boards = [m for _, _, m in vault_notes(args.vault) if text(m.get('layout')) == 'tasks' and isinstance(m.get('tasks_filter', {}), dict) and matches(meta, m.get('tasks_filter', {}))]
+    boards = boards_of(args.vault, meta)
     done = {columns_of(b)[-1] for b in boards} or {DEFAULT_COLUMNS[-1]}
     if args.status in done and not args.evidence:
         raise SystemExit('closing a task needs --evidence: the owner\'s words or a link to the result')
@@ -184,6 +207,20 @@ def cmd_status(args):
     note.write_text(content)
     sync(args)
     print(f'{args.path}: {text(meta.get("status"))} -> {args.status}')
+
+
+def cmd_points(args):
+    sync(args)
+    note = args.vault / args.path
+    content = note.read_text()
+    meta = meta_of(content)
+    if args.points == 'none':
+        content = unset_field(content, 'points')
+    else:
+        content = set_field(content, 'points', points_text(args.points, points_allowed(boards_of(args.vault, meta))), number=True)
+    note.write_text(content)
+    sync(args)
+    print(f'{args.path}: points {text(meta.get("points")) or "?"} -> {"?" if args.points == "none" else args.points}')
 
 
 def cmd_board(args):
@@ -301,6 +338,7 @@ def main():
     new.add_argument('--owner', help='only a person someone named')
     new.add_argument('--due', help='YYYY-MM-DD, only a date someone named')
     new.add_argument('--source', help='a [[link]] to where the task came from')
+    new.add_argument('--points', help='one of the board\'s points, only once the person agreed to it')
     new.set_defaults(run=cmd_new)
 
     status = sub.add_parser('status', help='set the status line of a task note')
@@ -308,6 +346,11 @@ def main():
     status.add_argument('status')
     status.add_argument('--evidence', help='the owner\'s words or a [[link]] to the result; required for the done column')
     status.set_defaults(run=cmd_status)
+
+    estimate = sub.add_parser('points', help='set or remove the points of a task note')
+    estimate.add_argument('path', help='vault path, e.g. tasks/Website/Fix the form.md')
+    estimate.add_argument('points', help='one of the board\'s points, or none to remove them')
+    estimate.set_defaults(run=cmd_points)
 
     board = sub.add_parser('board', help='create a board for a project')
     board.add_argument('--project', required=True)

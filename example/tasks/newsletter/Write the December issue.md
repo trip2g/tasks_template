@@ -3,6 +3,7 @@ title: "Write the December issue"
 type: task
 project: "Newsletter"
 status: "Planned"
+points: 5
 owner: "Sam"
 due: 2026-12-01
 disposition: active

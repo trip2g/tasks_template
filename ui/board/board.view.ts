@@ -10,6 +10,7 @@ namespace $.$$ {
 		due: string
 		priority?: string
 		order?: string
+		points?: string
 		due_date: boolean
 		overdue: boolean
 		blocked: string
@@ -26,6 +27,8 @@ namespace $.$$ {
 	}
 
 	type Move = { from: string, to: string }
+
+	type Estimate = { from: string, to: string }
 
 	type Notice = { title: string, text: string, tone: string }
 
@@ -175,6 +178,11 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		estimates(next?: Record<string, Estimate>) {
+			return next ?? {}
+		}
+
+		@$mol_mem
 		cards() {
 			const moves = this.moves()
 			const placed = this.placed()
@@ -189,6 +197,9 @@ namespace $.$$ {
 					const done = move.to === done_column ? today : move.from === done_column ? '' : card.done
 					card = { ...card, status: move.to, done }
 				}
+
+				const estimate = this.estimates()[card.path]
+				if (estimate && estimate.from === (original.points ?? '')) card = { ...card, points: estimate.to }
 
 				const place = placed[card.path]
 				if (place && place.from === (original.order ?? '')) card = { ...card, order: place.to }
@@ -357,6 +368,10 @@ namespace $.$$ {
 			return { recent: cards.filter(card => !old(card)), older: cards.filter(old) }
 		}
 
+		override column_points(key: string) {
+			return this.points_unit_label().replace('{points}', String($trip2gtasks_board_points_sum(this.column_cards(key))))
+		}
+
 		override column_count(key: string) {
 			return String(this.column_cards(key).length)
 		}
@@ -401,6 +416,208 @@ namespace $.$$ {
 			]
 		}
 
+		@$mol_mem
+		points_scale() {
+			return $trip2gtasks_board_points_scale(this.meta().points)
+		}
+
+		override points_total() {
+			return this.points_scale().filter(value => value > 0).length
+		}
+
+		points_filled_of(value: number) {
+			return this.points_scale().filter(step => step > 0 && step <= value).length
+		}
+
+		card_points_raw(path: string) {
+			return (this.card(path).points ?? '').trim()
+		}
+
+		override card_points_kind(path: string) {
+			const raw = this.card_points_raw(path)
+			if (!raw) return 'none'
+			const value = $trip2gtasks_board_points_value(raw)
+			return value !== null && this.points_scale().includes(value) ? 'scale' : 'outside'
+		}
+
+		override card_points_sub(path: string) {
+			return this.card_points_kind(path) === 'scale' ? [this.Points_bars(path)] : [this.Points_text(path)]
+		}
+
+		override card_points_text(path: string) {
+			return this.card_points_raw(path) || '?'
+		}
+
+		override card_points_filled(path: string) {
+			return this.points_filled_of($trip2gtasks_board_points_value(this.card_points_raw(path)) ?? 0)
+		}
+
+		override card_points_hint(path: string) {
+			const raw = this.card_points_raw(path)
+			return raw ? this.points_hint_label().replace('{points}', raw) : this.points_none_hint()
+		}
+
+		@$mol_mem
+		points_picking(next?: string) {
+			return next ?? ''
+		}
+
+		override points_toggle(path: string) {
+			this.points_picking(this.points_picking() === path ? '' : path)
+			return null
+		}
+
+		override card_head_sub(path: string) {
+			return [this.Card_title(path), this.Points_mark(path)]
+		}
+
+		override card_main_sub(path: string) {
+			return [
+				this.Card_head(path),
+				this.Card_marks(path),
+				...this.points_picking() === path ? [this.Points_picker(path)] : [],
+			]
+		}
+
+		override points_options(path: string) {
+			return ['', ...this.points_scale().map(String)].map(value => this.Points_option(`${path}\n${value}`))
+		}
+
+		option_of(key: string) {
+			const split = key.lastIndexOf('\n')
+			return { path: key.slice(0, split), value: key.slice(split + 1) }
+		}
+
+		override points_option_sub(key: string) {
+			return this.option_of(key).value ? [this.Points_option_bars(key), this.Points_option_title(key)] : [this.Points_option_title(key)]
+		}
+
+		override points_option_title(key: string) {
+			return this.option_of(key).value || '?'
+		}
+
+		override points_option_hint(key: string) {
+			const { value } = this.option_of(key)
+			return value ? this.points_hint_label().replace('{points}', value) : this.points_none_hint()
+		}
+
+		override points_option_filled(key: string) {
+			return this.points_filled_of(Number(this.option_of(key).value || 0))
+		}
+
+		override points_option_current(key: string) {
+			const { path, value } = this.option_of(key)
+			const raw = this.card_points_raw(path)
+			return raw === value || (value !== '' && $trip2gtasks_board_points_value(raw) === Number(value))
+		}
+
+		override points_pick(key: string) {
+			const { path, value } = this.option_of(key)
+			this.points_picking('')
+			$mol_wire_async(this).estimate(path, value)
+			return null
+		}
+
+		estimate(path: string, value: string) {
+			const card = this.board().tasks.find(task => task.path === path)
+			const from = (card?.points ?? '').trim()
+			if (!card || from === value) return
+
+			this.notice(null)
+			this.estimates({ ...this.estimates(), [path]: { from: card.points ?? '', to: value } })
+
+			try {
+				const note = $trip2gtasks_board_read({ paths: [path] }, { revalidate: false }).notePaths[0]
+				if (!note) throw new Error(path)
+
+				const meta = value
+					? { path, set: { points: Number(value) }, unset: [], expectedHash: note.latestContentHash }
+					: { path, set: {}, unset: ['points'], expectedHash: note.latestContentHash }
+
+				this.apply(path, { meta })
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				this.forget(path)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
+		}
+
+		iteration_days() {
+			const days = Number(this.meta().iteration_days ?? 7)
+			return Number.isInteger(days) && days > 0 ? days : 7
+		}
+
+		velocity_window() {
+			const count = Number(this.meta().velocity_iterations ?? 3)
+			return Number.isInteger(count) && count > 0 ? count : 3
+		}
+
+		@$mol_mem
+		velocity() {
+			return $trip2gtasks_board_velocity({
+				cards: this.visible(),
+				finished: this.finished(),
+				today: this.board().today,
+				days: this.iteration_days(),
+				window: this.velocity_window(),
+				history: 8,
+			})
+		}
+
+		override velocity_title() {
+			return this.velocity_title_label().replace('{points}', String(this.velocity().velocity))
+		}
+
+		override velocity_heading() {
+			const days = this.iteration_days()
+			return days === 7 ? this.velocity_week_label() : this.velocity_days_label().replace('{days}', String(days))
+		}
+
+		velocity_top() {
+			return Math.max(1, ...this.velocity().iterations.map(iteration => iteration.points))
+		}
+
+		override velocity_plot() {
+			return [...this.velocity().iterations.map((_, index) => this.Velocity_bar(index)), this.Velocity_average()]
+		}
+
+		override velocity_labels() {
+			return this.velocity().iterations.map((_, index) => this.Velocity_label(index))
+		}
+
+		override velocity_bar_height(index: number) {
+			return `${this.velocity().iterations[index].points / this.velocity_top() * 100}%`
+		}
+
+		override velocity_bar_hint(index: number) {
+			const iteration = this.velocity().iterations[index]
+			return this.velocity_bar_label().replace('{start}', iteration.start).replace('{points}', String(iteration.points))
+		}
+
+		override velocity_points(index: number) {
+			return String(this.velocity().iterations[index].points)
+		}
+
+		override velocity_date(index: number) {
+			const [, month, day] = this.velocity().iterations[index].start.split('-')
+			return `${day}.${month}`
+		}
+
+		override velocity_average_bottom() {
+			return `${this.velocity().velocity / this.velocity_top() * 100}%`
+		}
+
+		override velocity_summary() {
+			return this.velocity_summary_label()
+				.replace('{points}', String(this.velocity().velocity))
+				.replace('{count}', String(this.velocity_window()))
+		}
+
+		override velocity_unestimated() {
+			return this.velocity_unestimated_label().replace('{count}', String(this.velocity().unestimated))
+		}
+
 		override card_owner(path: string) {
 			return this.card(path).owner || this.no_owner_label()
 		}
@@ -423,7 +640,7 @@ namespace $.$$ {
 		}
 
 		override card_open(path: string, event?: Event) {
-			const inner = (event?.target as Element | null)?.closest('[trip2gtasks_board_card_check],[trip2gtasks_board_card_edit]')
+			const inner = (event?.target as Element | null)?.closest('[trip2gtasks_board_card_check],[trip2gtasks_board_card_edit],[trip2gtasks_board_points_mark],[trip2gtasks_board_points_picker]')
 			if (inner) return null
 			this.task_opened(path)
 			return null
@@ -961,6 +1178,8 @@ namespace $.$$ {
 			this.moves(rest)
 			const { [path]: __, ...kept } = this.placed()
 			this.placed(kept)
+			const { [path]: ___, ...estimated } = this.estimates()
+			this.estimates(estimated)
 		}
 
 		conflict(path: string) {

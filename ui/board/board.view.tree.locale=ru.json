@@ -43,5 +43,16 @@
 	"$trip2gtasks_board_editor_empty_title_label": "Название не может быть пустым",
 	"$trip2gtasks_board_add_open_title": "+ Добавить карточку",
 	"$trip2gtasks_board_add_hint": "Название карточки",
-	"$trip2gtasks_board_add_ok_title": "Добавить"
+	"$trip2gtasks_board_add_ok_title": "Добавить",
+	"$trip2gtasks_board_velocity_hint": "Очки, сделанные за итерацию",
+	"$trip2gtasks_board_column_points_hint": "Очки карточек в этой колонке",
+	"$trip2gtasks_board_points_unit_label": "{points} pts",
+	"$trip2gtasks_board_points_hint_label": "Очки: {points}",
+	"$trip2gtasks_board_points_none_hint": "Не оценена: нажмите, чтобы выбрать очки",
+	"$trip2gtasks_board_velocity_title_label": "Velocity {points}",
+	"$trip2gtasks_board_velocity_week_label": "Очки, сделанные за неделю",
+	"$trip2gtasks_board_velocity_days_label": "Очки, сделанные за итерацию в {days} дн.",
+	"$trip2gtasks_board_velocity_summary_label": "Velocity {points}: среднее за последние {count} закрытые итерации.",
+	"$trip2gtasks_board_velocity_unestimated_label": "Сделано без оценки: {count}",
+	"$trip2gtasks_board_velocity_bar_label": "С {start}: {points} pts"
 }

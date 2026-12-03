@@ -1,0 +1,9 @@
+$trip2gtasks_bars $mol_view
+	total 5
+	filled 0
+	sub <= bars /
+	Bar* $mol_view
+		attr *
+			trip2gtasks_bars_filled <= bar_filled* false
+		style *
+			height <= bar_height* \

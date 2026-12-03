@@ -3,6 +3,7 @@ title: "Set up crash reporting"
 type: task
 project: "Mobile app"
 status: "Done"
+points: 2
 owner: "Tom"
 disposition: completed
 done: 2026-10-08

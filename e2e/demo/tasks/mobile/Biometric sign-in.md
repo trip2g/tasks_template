@@ -3,6 +3,7 @@ title: "Biometric sign-in"
 type: task
 project: "Mobile app"
 status: "Planned"
+points: 5
 owner: "Tom"
 due: 2027-02-28
 disposition: paused

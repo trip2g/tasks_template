@@ -117,7 +117,8 @@
    "owner": "Sam",
    "due": "2026-12-01",
    "disposition": "active",
-   "free": true
+   "free": true,
+   "points": 5
   }
  },
  {
@@ -134,7 +135,8 @@
    "owner": "Leo",
    "done": "2026-10-02",
    "disposition": "completed",
-   "free": true
+   "free": true,
+   "points": 1
   }
  },
  {
@@ -168,7 +170,8 @@
    "owner": "Maya",
    "due": "2026-11-28",
    "disposition": "active",
-   "free": true
+   "free": true,
+   "points": 3
   }
  },
  {
@@ -184,7 +187,8 @@
    "status": "Planned",
    "due": "2026-11-21",
    "disposition": "active",
-   "free": true
+   "free": true,
+   "points": 2
   }
  },
  {
@@ -219,7 +223,8 @@
    "due": "2026-11-18",
    "done": "2026-11-19",
    "disposition": "completed",
-   "free": true
+   "free": true,
+   "points": 2
   }
  },
  {
@@ -237,7 +242,8 @@
    "due": "2026-11-20",
    "blocked": "waiting for the photographer's final files",
    "disposition": "active",
-   "free": true
+   "free": true,
+   "points": 1
   }
  },
  {

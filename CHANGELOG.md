@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0
+
+- Points, as in Pivotal Tracker. A task carries `points`; a board lists the
+  values a card may take in `points`, `[0, 1, 2, 3, 5, 8]` by default. A
+  card shows its estimate as bars, «?» without one, and the number on an
+  amber ground for a value off the list; a click on the bars picks another
+  value and writes it into the task note. A column head shows its sum.
+- Velocity beside the owner list: the average points finished in the last
+  three complete iterations of a week from Monday (`velocity_iterations`,
+  `iteration_days`), by the `done` date the board already writes. A click
+  shows the last eight iterations, the average and how many finished tasks
+  had no points.
+- The board validator checks `points`, `iteration_days` and
+  `velocity_iterations`; the task validator warns about `points` that is not
+  a number.
+- The agent skill: `tasks.py new --points` and `tasks.py points`, which
+  refuse a value off the board's list; the agent proposes points and asks,
+  and never writes them on its own guess.
+
 ## 0.2.0
 
 - The corner menu of the page closes on a click inside the board and on

@@ -3,6 +3,7 @@ title: "Replace the hero photo"
 type: task
 project: "Website"
 status: "Blocked"
+points: 1
 owner: "Leo"
 due: 2026-11-20
 blocked: "waiting for the photographer's final files"

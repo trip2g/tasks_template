@@ -3,6 +3,7 @@ title: "Draft the pricing page"
 type: task
 project: "Website"
 status: "In progress"
+points: 3
 owner: "Maya"
 due: 2026-11-28
 disposition: active
