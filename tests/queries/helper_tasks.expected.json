@@ -3,6 +3,7 @@
       {
          "agent_id": 1,
          "buddy_feedback": "",
+         "category": "",
          "client_feedback": "",
          "client_name": "Клиент А",
          "date": "2026-01-01",
@@ -12,25 +13,24 @@
          "severity": "mid",
          "solved_at": "",
          "status": "open",
-         "title": "Сбой",
-         "type": ""
+         "title": "Сбой"
       }
    ],
    "tasks": [
       {
          "agent_id": 1,
          "buddy_feedback": "",
+         "category": "текст",
          "client_feedback": "",
          "client_name": "Клиент А",
          "date": "",
          "kind": "helper_task",
-         "path": "tasks/a.md",
-         "permalink": "/tasks/a",
+         "path": "helper_tasks/a.md",
+         "permalink": "/helper_tasks/a",
          "severity": "",
          "solved_at": "2026-01-01",
          "status": "done",
-         "title": "Результат",
-         "type": "текст"
+         "title": "Результат"
       }
    ]
 }

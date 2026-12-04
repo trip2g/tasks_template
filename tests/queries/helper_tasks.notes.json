@@ -1,13 +1,13 @@
 [
   {
-    "path": "tasks/a.md",
+    "path": "helper_tasks/a.md",
     "title": "Результат",
-    "permalink": "/tasks/a",
+    "permalink": "/helper_tasks/a",
     "meta": {
       "kind": "helper_task",
       "agent_id": 1,
       "client_name": "Клиент А",
-      "type": "текст",
+      "category": "текст",
       "title": "Результат",
       "status": "done",
       "solved_at": "2026-01-01",
@@ -44,6 +44,16 @@
     "permalink": "/private/other",
     "meta": {
       "kind": "helper_task"
+    }
+  },
+  {
+    "path": "tasks/shared.md",
+    "title": "Не в той папке",
+    "permalink": "/tasks/shared",
+    "meta": {
+      "kind": "helper_task",
+      "category": "текст",
+      "status": "done"
     }
   }
 ]

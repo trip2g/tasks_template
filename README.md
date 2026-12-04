@@ -410,12 +410,12 @@ The query respects the visitor's note permissions. A public dashboard needs its
 page and the intended task/incident notes to be readable by guests; installing
 this layout does not change access to any notes.
 
-Task notes are `tasks/<slug>.md` with `kind: helper_task`, integer `agent_id`,
-`client_name`, `type` (a short Russian label), `title`, `status`
+Task notes are `helper_tasks/<slug>.md` with `kind: helper_task`, integer `agent_id`,
+`client_name`, `category` (a short Russian label), `title`, `status`
 (`done`, `in_progress`, `failed`), `solved_at` (`YYYY-MM-DD`), `buddy_feedback`,
 and `client_feedback`. Keep unfilled feedback as empty strings. The body describes
-what was done. Helper tasks do not use `type: task`, so existing board queries
-keep their original meaning.
+what was done. Helper tasks live outside `tasks/` and carry no `type`, so existing board queries
+and anything shared with `tasks/**` keep their original meaning.
 
 Incident notes are `incidents/<slug>.md` with `kind: incident`, `date`,
 `client_name`, integer `agent_id`, `severity` (`low`, `mid`, `high`), `title`,

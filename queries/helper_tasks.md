@@ -12,7 +12,7 @@ local row(n) = {
   kind: field(n, 'kind'),
   agent_id: field(n, 'agent_id'),
   client_name: field(n, 'client_name'),
-  type: field(n, 'type'),
+  category: field(n, 'category'),
   status: field(n, 'status'),
   solved_at: field(n, 'solved_at'),
   date: field(n, 'date'),
@@ -21,7 +21,7 @@ local row(n) = {
   client_feedback: field(n, 'client_feedback'),
 };
 {
-  tasks: [row(n) for n in notes if field(n, 'kind') == 'helper_task' && std.startsWith(n.path, 'tasks/')],
+  tasks: [row(n) for n in notes if field(n, 'kind') == 'helper_task' && std.startsWith(n.path, 'helper_tasks/')],
   incidents: [row(n) for n in notes if field(n, 'kind') == 'incident' && std.startsWith(n.path, 'incidents/')],
 }
 ```

@@ -14,7 +14,7 @@
 <main>
 <header><h1>Задачи помощников</h1><p>Результаты работы для клиентов и журнал технических инцидентов</p></header>
 <nav aria-label="Раздел"><button id="tasks" aria-pressed="true">Задачи помощников</button><button id="incidents" aria-pressed="false">Инциденты</button></nav>
-<div class="filters"><label>Клиент<select id="client"><option value="">Все клиенты</option></select></label><label id="type-label">Тип задачи<select id="type"><option value="">Все типы</option></select></label><label id="status-label">Статус<select id="status"><option value="done">Решённые</option><option value="">Все статусы</option><option value="in_progress">В работе</option><option value="failed">Не выполнены</option></select></label></div>
+<div class="filters"><label>Клиент<select id="client"><option value="">Все клиенты</option></select></label><label id="category-label">Тип задачи<select id="category"><option value="">Все типы</option></select></label><label id="status-label">Статус<select id="status"><option value="done">Решённые</option><option value="">Все статусы</option><option value="in_progress">В работе</option><option value="failed">Не выполнены</option></select></label></div>
 <p id="state" role="status">Загрузка…</p><button id="retry" hidden>Повторить загрузку</button><section id="list" aria-label="Список задач"></section>
 </main>
 <script>
@@ -64,21 +64,21 @@
     const incident = view === 'incidents'
     el('tasks').setAttribute('aria-pressed', String(!incident))
     el('incidents').setAttribute('aria-pressed', String(incident))
-    el('type-label').hidden = incident
+    el('category-label').hidden = incident
     el('status-label').hidden = incident
     el('list').setAttribute('aria-label', incident ? 'Журнал инцидентов' : 'Список задач')
-    for (const [key,value] of Object.entries({view,client:el('client').value,type:el('type').value,status:el('status').value})) {
+    for (const [key,value] of Object.entries({view,client:el('client').value,category:el('category').value,status:el('status').value})) {
       if (value || key === 'status') url.searchParams.set(key,value)
       else url.searchParams.delete(key)
     }
     history.replaceState(null,'',url)
-    const rows = data[view].filter(r => (!el('client').value || r.client_name === el('client').value) && (incident || ((!el('type').value || r.type === el('type').value) && (!el('status').value || r.status === el('status').value)))).sort((a,b)=>String(b.solved_at || b.date).localeCompare(String(a.solved_at || a.date)) || String(a.title).localeCompare(String(b.title),'ru'))
+    const rows = data[view].filter(r => (!el('client').value || r.client_name === el('client').value) && (incident || ((!el('category').value || r.category === el('category').value) && (!el('status').value || r.status === el('status').value)))).sort((a,b)=>String(b.solved_at || b.date).localeCompare(String(a.solved_at || a.date)) || String(a.title).localeCompare(String(b.title),'ru'))
     el('state').textContent = (incident ? 'Инцидентов: ' : 'Задач: ') + rows.length
     el('list').replaceChildren()
     if (!rows.length) el('list').append(node('p','По выбранным фильтрам записей нет.'))
     for (const row of rows) {
       const card = node('article','')
-      card.append(node('h2', row.title), node('p',[row.client_name,'Агент ' + row.agent_id,incident ? labels[row.severity] : row.type,labels[row.status] || row.status,row.solved_at || row.date].filter(Boolean).join(' · '),'meta'))
+      card.append(node('h2', row.title), node('p',[row.client_name,'Агент ' + row.agent_id,incident ? labels[row.severity] : row.category,labels[row.status] || row.status,row.solved_at || row.date].filter(Boolean).join(' · '),'meta'))
       const details = node('details','')
       details.append(node('summary',incident ? 'Что произошло и что сделано' : 'Описание и фидбек'))
       const body = node('p','','description')
@@ -115,7 +115,7 @@
       data = result.noteQuery.result
       if (!Array.isArray(data.tasks) || !Array.isArray(data.incidents)) throw new Error('Неверные данные')
       options('client',[...data.tasks,...data.incidents].map(r=>r.client_name),url.searchParams.get('client'))
-      options('type',data.tasks.map(r=>r.type),url.searchParams.get('type'))
+      options('category',data.tasks.map(r=>r.category),url.searchParams.get('category'))
       const status = url.searchParams.get('status')
       el('status').value = status === null ? 'done' : status
       render()
@@ -124,7 +124,7 @@
       el('retry').hidden = false
     }
   }
-  for (const id of ['client','type','status']) el(id).onchange = render
+  for (const id of ['client','category','status']) el(id).onchange = render
   for (const id of ['tasks','incidents']) el(id).onclick = () => { view = id; render() }
   el('retry').onclick = load
   load()
