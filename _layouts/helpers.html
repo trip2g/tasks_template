@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ note.Title() }}</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;background:#f3f5f8;color:#202b3d}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{max-width:1120px;margin:auto;padding:40px 24px}h1{font-size:32px;margin:0}header p{color:#58667b}nav,.filters{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0}button,select{font:inherit;padding:10px 16px;border:1px solid #bbc6d6;border-radius:8px;background:#fff;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#193c75;color:white}label{display:grid;gap:6px}article{background:white;border:1px solid #dce2eb;border-radius:12px;margin:12px 0;padding:20px}h2{font-size:20px;margin:0 0 8px}article p{margin:8px 0}.meta{color:#596980}summary{cursor:pointer;font-weight:600;padding:12px 0}.feedback{display:grid;grid-template-columns:1fr 1fr;gap:16px}.feedback div{background:#f3f5f8;border-radius:8px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}.description{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#215cb3}#state{min-height:24px}.corner{position:absolute;right:12px;top:8px}@media(max-width:600px){main{padding:70px 16px 24px}.feedback{grid-template-columns:1fr}h1{font-size:26px}}@media(prefers-color-scheme:dark){:root{background:#111925;color:#e7edf6}article,button,select{background:#1c293b;border-color:#34445b}.feedback div{background:#111925}.meta,header p{color:#b0bfd4}a{color:#93bbff}}
+</style>
+{{ defaultTemplate.UserSpaceScripts() }}
+</head>
+<body>
+<div class="corner"><div mol_view_root="$trip2g_user_space"></div></div>
+<main>
+<header><h1>Задачи помощников</h1><p>Результаты работы для клиентов и журнал технических инцидентов</p></header>
+<nav aria-label="Раздел"><button id="tasks" aria-pressed="true">Задачи помощников</button><button id="incidents" aria-pressed="false">Инциденты</button></nav>
+<div class="filters"><label>Клиент<select id="client"><option value="">Все клиенты</option></select></label><label id="type-label">Тип задачи<select id="type"><option value="">Все типы</option></select></label><label id="status-label">Статус<select id="status"><option value="done">Решённые</option><option value="">Все статусы</option><option value="in_progress">В работе</option><option value="failed">Не выполнены</option></select></label></div>
+<p id="state" role="status">Загрузка…</p><button id="retry" hidden>Повторить загрузку</button><section id="list" aria-label="Список задач"></section>
+</main>
+<script>
+(() => {
+  const el = id => document.getElementById(id)
+  const labels = {done:'Решена',in_progress:'В работе',failed:'Не выполнена',open:'Открыт',fixed:'Исправлен',low:'Низкая',mid:'Средняя',high:'Высокая'}
+  const url = new URL(location.href)
+  let view = url.searchParams.get('view') === 'incidents' ? 'incidents' : 'tasks'
+  let data = {tasks:[], incidents:[]}
+  const node = (tag, text, className) => {
+    const n = document.createElement(tag)
+    n.textContent = text == null ? '' : String(text)
+    if (className) n.className = className
+    return n
+  }
+  async function gql(query, variables) {
+    const response = await fetch('/_system/graphql', {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})})
+    if (!response.ok) throw new Error('HTTP ' + response.status)
+    const body = await response.json()
+    if (body.errors || !body.data) throw new Error('Ошибка запроса')
+    return body.data
+  }
+  function options(id, values, selected) {
+    el(id).replaceChildren(el(id).options[0])
+    for (const value of [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'ru'))) {
+      const option = node('option', value)
+      option.value = value
+      el(id).append(option)
+    }
+    if ([...el(id).options].some(o => o.value === selected)) el(id).value = selected
+  }
+  async function description(row, target) {
+    target.textContent = 'Загрузка описания…'
+    try {
+      const result = await gql('query($paths:[String!]){notePaths(filter:{paths:$paths}){value content}}', {paths:[row.path]})
+      const note = result.notePaths.find(n => n.value === row.path)
+      if (!note) throw new Error('Недоступно')
+      target.textContent = note.content.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/,'').trim() || 'Описание не заполнено'
+    } catch {
+      target.replaceChildren(node('span','Не удалось загрузить описание. '))
+      const retry = node('button','Повторить')
+      retry.onclick = () => description(row,target)
+      target.append(retry)
+    }
+  }
+  function render() {
+    const incident = view === 'incidents'
+    el('tasks').setAttribute('aria-pressed', String(!incident))
+    el('incidents').setAttribute('aria-pressed', String(incident))
+    el('type-label').hidden = incident
+    el('status-label').hidden = incident
+    el('list').setAttribute('aria-label', incident ? 'Журнал инцидентов' : 'Список задач')
+    for (const [key,value] of Object.entries({view,client:el('client').value,type:el('type').value,status:el('status').value})) {
+      if (value || key === 'status') url.searchParams.set(key,value)
+      else url.searchParams.delete(key)
+    }
+    history.replaceState(null,'',url)
+    const rows = data[view].filter(r => (!el('client').value || r.client_name === el('client').value) && (incident || ((!el('type').value || r.type === el('type').value) && (!el('status').value || r.status === el('status').value)))).sort((a,b)=>String(b.solved_at || b.date).localeCompare(String(a.solved_at || a.date)) || String(a.title).localeCompare(String(b.title),'ru'))
+    el('state').textContent = (incident ? 'Инцидентов: ' : 'Задач: ') + rows.length
+    el('list').replaceChildren()
+    if (!rows.length) el('list').append(node('p','По выбранным фильтрам записей нет.'))
+    for (const row of rows) {
+      const card = node('article','')
+      card.append(node('h2', row.title), node('p',[row.client_name,'Агент ' + row.agent_id,incident ? labels[row.severity] : row.type,labels[row.status] || row.status,row.solved_at || row.date].filter(Boolean).join(' · '),'meta'))
+      const details = node('details','')
+      details.append(node('summary',incident ? 'Что произошло и что сделано' : 'Описание и фидбек'))
+      const body = node('p','','description')
+      details.append(body)
+      let loaded = false
+      details.ontoggle = () => { if (details.open && !loaded) { loaded = true; description(row,body) } }
+      if (!incident) {
+        const feedback = node('div','','feedback')
+        for (const [label,value] of [['Фидбек Бадди',row.buddy_feedback],['Фидбек клиента',row.client_feedback]]) {
+          const field = node('div','')
+          field.append(node('strong',label),node('p',value || 'Пока нет фидбека'))
+          feedback.append(field)
+        }
+        details.append(feedback,node('p','Чтобы добавить или изменить фидбек, попросите PM-агента обновить эту задачу.'))
+      }
+      if (row.permalink) {
+        const linkUrl = new URL(row.permalink,location.origin)
+        if (linkUrl.origin === location.origin && ['http:','https:'].includes(linkUrl.protocol)) {
+          const link = node('a','Открыть заметку')
+          link.href = linkUrl.href
+          details.append(link)
+        }
+      }
+      card.append(details)
+      el('list').append(card)
+    }
+  }
+  async function load() {
+    el('retry').hidden = true
+    el('state').textContent = 'Загрузка…'
+    try {
+      const result = await gql('query($input:NoteQueryInput!){noteQuery(input:$input){__typename ... on NoteQueryPayload{result} ... on ErrorPayload{message}}}',{input:{query:'[[helper_tasks]]',params:{}}})
+      if (result.noteQuery.__typename !== 'NoteQueryPayload') throw new Error('Запрос недоступен')
+      data = result.noteQuery.result
+      if (!Array.isArray(data.tasks) || !Array.isArray(data.incidents)) throw new Error('Неверные данные')
+      options('client',[...data.tasks,...data.incidents].map(r=>r.client_name),url.searchParams.get('client'))
+      options('type',data.tasks.map(r=>r.type),url.searchParams.get('type'))
+      const status = url.searchParams.get('status')
+      el('status').value = status === null ? 'done' : status
+      render()
+    } catch {
+      el('state').textContent = 'Не удалось загрузить записи. Проверьте доступ к базе знаний и повторите загрузку.'
+      el('retry').hidden = false
+    }
+  }
+  for (const id of ['client','type','status']) el(id).onchange = render
+  for (const id of ['tasks','incidents']) el(id).onclick = () => { view = id; render() }
+  el('retry').onclick = load
+  load()
+})()
+</script>
+</body>
+</html>

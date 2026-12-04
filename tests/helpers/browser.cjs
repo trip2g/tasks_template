@@ -1,0 +1,42 @@
+const { chromium } = require('@playwright/test')
+const { readFileSync } = require('node:fs')
+const { resolve } = require('node:path')
+const assert = require('node:assert/strict')
+;(async () => {
+  const browser = await chromium.launch({headless:true})
+  try {
+    const page = await browser.newPage()
+    const html = readFileSync(resolve(__dirname,'../../_layouts/helpers.html'),'utf8').replace(/{{.*?}}/g,'')
+    const task = (title,client_name,type,status='done') => ({title,client_name,type,status,agent_id:1,path:'tasks/test.md',solved_at:'2026-01-01',buddy_feedback:'',client_feedback:''})
+    const data = {tasks:[task('Документ','Клиент А','документы'),task('Таблица','Клиент Б','таблица'),task('Ожидание','Клиент А','поиск','in_progress')],incidents:[{title:'Ошибка доставки',client_name:'Клиент А',agent_id:1,path:'incidents/test.md',date:'2026-01-01',status:'open',severity:'mid'}]}
+    await page.route('https://dashboard.test/**',async route => {
+      if (route.request().method() === 'POST') {
+        const body = route.request().postDataJSON()
+        const result = body.query.includes('noteQuery(') ? {noteQuery:{__typename:'NoteQueryPayload',result:data}} : {notePaths:[{value:body.variables.paths[0],content:'---\nkind: helper_task\n---\nОписание <script>alert(1)</script>'}]}
+        await route.fulfill({json:{data:result}})
+      } else await route.fulfill({contentType:'text/html',body:html})
+    })
+    await page.goto('https://dashboard.test/')
+    await page.locator('article').first().waitFor()
+    assert.equal(await page.locator('article').count(),2)
+    await page.selectOption('#client','Клиент А')
+    assert.equal(await page.locator('article').count(),1)
+    await page.selectOption('#client','')
+    await page.selectOption('#type','таблица')
+    assert.equal(await page.locator('h2').textContent(),'Таблица')
+    await page.locator('summary').click()
+    await page.getByText('Описание <script>alert(1)</script>',{exact:true}).waitFor()
+    assert.equal(await page.locator('.feedback strong').count(),2)
+    await page.selectOption('#type','')
+    await page.selectOption('#status','')
+    await page.reload()
+    await page.getByText('Задач: 3',{exact:true}).waitFor()
+    await page.locator('#incidents').click()
+    assert.equal(await page.locator('article').count(),1)
+    assert.equal(await page.locator('#type-label').isVisible(),false)
+    await page.selectOption('#client','Клиент Б')
+    assert.equal(await page.locator('article').count(),0)
+    await page.getByText('По выбранным фильтрам записей нет.').waitFor()
+    console.log('PASS helper dashboard: filters, details, feedback, incidents, URL, escaped body')
+  } finally { await browser.close() }
+})().catch(error => {console.error(error);process.exitCode=1})

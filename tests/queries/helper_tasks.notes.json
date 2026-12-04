@@ -1,0 +1,49 @@
+[
+  {
+    "path": "tasks/a.md",
+    "title": "Результат",
+    "permalink": "/tasks/a",
+    "meta": {
+      "kind": "helper_task",
+      "agent_id": 1,
+      "client_name": "Клиент А",
+      "type": "текст",
+      "title": "Результат",
+      "status": "done",
+      "solved_at": "2026-01-01",
+      "buddy_feedback": "",
+      "client_feedback": ""
+    }
+  },
+  {
+    "path": "incidents/a.md",
+    "title": "Сбой",
+    "permalink": "/incidents/a",
+    "meta": {
+      "kind": "incident",
+      "agent_id": 1,
+      "client_name": "Клиент А",
+      "title": "Сбой",
+      "date": "2026-01-01",
+      "severity": "mid",
+      "status": "open"
+    }
+  },
+  {
+    "path": "tasks/legacy.md",
+    "title": "Карточка",
+    "permalink": "/tasks/legacy",
+    "meta": {
+      "type": "task",
+      "status": "Done"
+    }
+  },
+  {
+    "path": "private/other.md",
+    "title": "Другое",
+    "permalink": "/private/other",
+    "meta": {
+      "kind": "helper_task"
+    }
+  }
+]

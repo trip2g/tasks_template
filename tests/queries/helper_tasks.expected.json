@@ -1,0 +1,36 @@
+{
+   "incidents": [
+      {
+         "agent_id": 1,
+         "buddy_feedback": "",
+         "client_feedback": "",
+         "client_name": "Клиент А",
+         "date": "2026-01-01",
+         "kind": "incident",
+         "path": "incidents/a.md",
+         "permalink": "/incidents/a",
+         "severity": "mid",
+         "solved_at": "",
+         "status": "open",
+         "title": "Сбой",
+         "type": ""
+      }
+   ],
+   "tasks": [
+      {
+         "agent_id": 1,
+         "buddy_feedback": "",
+         "client_feedback": "",
+         "client_name": "Клиент А",
+         "date": "",
+         "kind": "helper_task",
+         "path": "tasks/a.md",
+         "permalink": "/tasks/a",
+         "severity": "",
+         "solved_at": "2026-01-01",
+         "status": "done",
+         "title": "Результат",
+         "type": "текст"
+      }
+   ]
+}
