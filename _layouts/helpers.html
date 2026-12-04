@@ -11,27 +11,21 @@
 :root {
   --bg: #f3efe6; --bg-2: #ebe5d8; --card: #fffcf6; --ink: #1c1a16; --ink-2: #4a463e; --muted: #807a6e;
   --line: #e2dbcc; --line-2: #d3cab8; --accent: #d4502a; --accent-soft: #f8e2d6; --ok: #2c7a57; --ok-soft: #dcefe4;
-  --warn: #a8641a; --warn-soft: #f5e6cc; --done: #8a8478; --done-soft: #e9e4da;
+  --warn: #a8641a; --warn-soft: #f5e6cc; --done: #8a8478; --done-soft: #e9e4da; --field: #ebe5d8;
   --shadow: 0 1px 0 rgba(40, 30, 10, .04), 0 8px 24px -12px rgba(40, 30, 10, .18);
   --serif: "Literata", Georgia, serif; --sans: "Onest", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --bg: #131210; --bg-2: #1a1916; --card: #1c1b18; --ink: #efe9de; --ink-2: #c9c2b5; --muted: #8f897e;
     --line: #2b2925; --line-2: #3a3731; --accent: #ff7447; --accent-soft: #3a1f14; --ok: #5cc493; --ok-soft: #15301f;
-    --warn: #e6a650; --warn-soft: #33260f; --done: #8f897e; --done-soft: #26241f;
+    --warn: #e6a650; --warn-soft: #33260f; --done: #8f897e; --done-soft: #26241f; --field: #292722;
     --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 30px -14px rgba(0, 0, 0, .7);
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #131210; --bg-2: #1a1916; --card: #1c1b18; --ink: #efe9de; --ink-2: #c9c2b5; --muted: #8f897e;
-  --line: #2b2925; --line-2: #3a3731; --accent: #ff7447; --accent-soft: #3a1f14; --ok: #5cc493; --ok-soft: #15301f;
-  --warn: #e6a650; --warn-soft: #33260f; --done: #8f897e; --done-soft: #26241f;
-  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 30px -14px rgba(0, 0, 0, .7);
-  color-scheme: dark;
-}
+
 html { -webkit-text-size-adjust: 100%; }
 html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 .hp *, .hp *::before, .hp *::after { box-sizing: border-box; }
@@ -40,12 +34,10 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
 .hp .top { position: sticky; top: 0; z-index: 3; background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .hp .top-in, .hp .wrap { max-width: 760px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 .hp .top-in { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 12px; }
-.hp .bar { display: flex; align-items: center; gap: 12px; padding-right: 150px; min-height: 40px; }
+.hp .bar { display: flex; align-items: center; gap: 12px; padding-right: 0; min-height: 40px; }
 .hp .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; flex-wrap: wrap; }
 .hp h1 { margin: 0; font: 600 22px/1.1 var(--sans); letter-spacing: -.02em; }
 .hp .count { font: 500 13px/1 var(--mono); color: var(--accent); white-space: nowrap; }
-.hp .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; flex: none; color: var(--ink-2); }
-.hp .icon-btn svg { width: 18px; height: 18px; }
 .hp .seg { margin-top: 12px; display: flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
 .hp .seg button { flex: 1 1 0; border: 0; background: transparent; border-radius: 9px; padding: 8px 6px; font: 500 14px/1 var(--sans); color: var(--ink-2); cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 38px; white-space: nowrap; }
 .hp .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
@@ -87,7 +79,7 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
 .hp .chip.client svg { color: var(--ink-2); }
 .hp .text { margin-top: 10px; font: 400 16px/1.6 var(--serif); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 .hp .fbs { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.hp .fb { border-radius: 14px; background: var(--bg-2); border: 1px solid transparent; padding: 10px 12px 8px; transition: border-color .15s, background .15s; }
+.hp .fb { border-radius: 14px; background: var(--field); border: 1px solid transparent; padding: 10px 12px 8px; transition: border-color .15s, background .15s; }
 .hp .fb.filled { background: var(--ok-soft); }
 .hp .fb:focus-within { border-color: var(--line-2); background: var(--card); }
 .hp .fb .who { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 14px; }
@@ -108,11 +100,13 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
 .hp .open-note { display: inline-block; margin-top: 8px; font: 500 12.5px/1 var(--mono); color: var(--muted); text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .hp .open-note:hover { color: var(--ink); }
 .hp .corner { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 12px; z-index: 4; }
+@media (max-width: 1120px) {
+  .hp .bar { padding-right: 168px; }
+}
 @media (max-width: 860px) {
   .hp .fbs { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
-  .hp .bar { padding-right: 140px; }
   .hp h1 { font-size: 20px; }
   .hp .fbs { grid-template-columns: 1fr; }
   .hp .card { padding: 16px 14px 14px 18px; border-radius: 18px; }
@@ -129,7 +123,6 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
 <header class="top"><div class="top-in">
   <div class="bar">
     <div class="brand"><h1>Задачи помощников</h1><span class="count" id="count"></span></div>
-    <button class="icon-btn" id="theme" type="button" aria-label="Сменить тему"></button>
   </div>
   <div class="seg" role="group" aria-label="Раздел">
     <button type="button" id="tasks" aria-pressed="true">Задачи <span class="n" id="tasks-n"></span></button>
@@ -155,8 +148,6 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
   const icons = {
     person: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.7 5-3.7s4.4 1.3 5 3.7"/></svg>',
     tag: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 8.6V3.2c0-.4.3-.7.7-.7h5.4l4.9 4.9a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4 0z"/><circle cx="5.6" cy="5.6" r="1"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'
   }
   const config = (() => {
     try { return JSON.parse(el('helpers-data').textContent) || {} } catch { return {} }
@@ -178,9 +169,6 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
     if (className) n.className = className
     return n
   }
-  const store = (key, value) => {
-    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value) } catch { return null }
-  }
   async function gql(query, variables) {
     const response = await fetch('/_system/graphql', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query, variables})})
     if (!response.ok) throw new Error('HTTP ' + response.status)
@@ -199,22 +187,6 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '')
     return m ? m[3] + '.' + m[2] : ''
   }
-
-  function applyTheme() {
-    const saved = store('helpers-theme')
-    if (saved) document.documentElement.setAttribute('data-theme', saved)
-    else document.documentElement.removeAttribute('data-theme')
-    const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-    el('theme').innerHTML = dark ? icons.sun : icons.moon
-  }
-  el('theme').onclick = () => {
-    const current = document.documentElement.getAttribute('data-theme')
-    const dark = current ? current === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-    store('helpers-theme', dark ? 'light' : 'dark')
-    applyTheme()
-  }
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme)
-  applyTheme()
 
   function pills(id, label, choices, current, set) {
     const row = el(id)
