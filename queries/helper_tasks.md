@@ -19,6 +19,7 @@ local row(n) = {
   severity: field(n, 'severity'),
   buddy_feedback: field(n, 'buddy_feedback'),
   client_feedback: field(n, 'client_feedback'),
+  tech_comment: field(n, 'tech_comment'),
 };
 {
   tasks: [row(n) for n in notes if field(n, 'kind') == 'helper_task' && std.startsWith(n.path, 'helper_tasks/')],

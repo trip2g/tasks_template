@@ -2,131 +2,429 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ note.Title() }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;background:#f3f5f8;color:#202b3d}*{box-sizing:border-box}[hidden]{display:none!important}html body{margin:0;background:#f3f5f8;color:#202b3d}main{max-width:1120px;margin:auto;padding:40px 24px}h1{font-size:32px;margin:0}header p{color:#58667b}nav,.filters{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0}button,select{font:inherit;padding:10px 16px;border:1px solid #bbc6d6;border-radius:8px;background:#fff;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#193c75;color:white}label{display:grid;gap:6px}article{background:white;border:1px solid #dce2eb;border-radius:12px;margin:12px 0;padding:20px}h2{font-size:20px;margin:0 0 8px}article p{margin:8px 0}.meta{color:#596980}summary{cursor:pointer;font-weight:600;padding:12px 0}.feedback{display:grid;grid-template-columns:1fr 1fr;gap:16px}.feedback div{background:#f3f5f8;border-radius:8px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}.description{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#215cb3}#state{min-height:24px}.corner{position:absolute;right:12px;top:8px}@media(max-width:600px){main{padding:70px 16px 24px}.feedback{grid-template-columns:1fr}h1{font-size:26px}}@media(prefers-color-scheme:dark){:root,html body{background:#111925;color:#e7edf6}article,button,select{background:#1c293b;border-color:#34445b}.feedback div{background:#111925}.meta,header p{color:#b0bfd4}a{color:#93bbff}}
+:root {
+  --bg: #f3efe6; --bg-2: #ebe5d8; --card: #fffcf6; --ink: #1c1a16; --ink-2: #4a463e; --muted: #807a6e;
+  --line: #e2dbcc; --line-2: #d3cab8; --accent: #d4502a; --accent-soft: #f8e2d6; --ok: #2c7a57; --ok-soft: #dcefe4;
+  --warn: #a8641a; --warn-soft: #f5e6cc; --done: #8a8478; --done-soft: #e9e4da;
+  --shadow: 0 1px 0 rgba(40, 30, 10, .04), 0 8px 24px -12px rgba(40, 30, 10, .18);
+  --serif: "Literata", Georgia, serif; --sans: "Onest", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131210; --bg-2: #1a1916; --card: #1c1b18; --ink: #efe9de; --ink-2: #c9c2b5; --muted: #8f897e;
+    --line: #2b2925; --line-2: #3a3731; --accent: #ff7447; --accent-soft: #3a1f14; --ok: #5cc493; --ok-soft: #15301f;
+    --warn: #e6a650; --warn-soft: #33260f; --done: #8f897e; --done-soft: #26241f;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 30px -14px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131210; --bg-2: #1a1916; --card: #1c1b18; --ink: #efe9de; --ink-2: #c9c2b5; --muted: #8f897e;
+  --line: #2b2925; --line-2: #3a3731; --accent: #ff7447; --accent-soft: #3a1f14; --ok: #5cc493; --ok-soft: #15301f;
+  --warn: #e6a650; --warn-soft: #33260f; --done: #8f897e; --done-soft: #26241f;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 30px -14px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+html { -webkit-text-size-adjust: 100%; }
+html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+.hp *, .hp *::before, .hp *::after { box-sizing: border-box; }
+.hp [hidden] { display: none !important; }
+.hp button, .hp textarea { font: inherit; color: inherit; }
+.hp .top { position: sticky; top: 0; z-index: 3; background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.hp .top-in, .hp .wrap { max-width: 760px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.hp .top-in { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 12px; }
+.hp .bar { display: flex; align-items: center; gap: 12px; padding-right: 150px; min-height: 40px; }
+.hp .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; flex-wrap: wrap; }
+.hp h1 { margin: 0; font: 600 22px/1.1 var(--sans); letter-spacing: -.02em; }
+.hp .count { font: 500 13px/1 var(--mono); color: var(--accent); white-space: nowrap; }
+.hp .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; flex: none; color: var(--ink-2); }
+.hp .icon-btn svg { width: 18px; height: 18px; }
+.hp .seg { margin-top: 12px; display: flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
+.hp .seg button { flex: 1 1 0; border: 0; background: transparent; border-radius: 9px; padding: 8px 6px; font: 500 14px/1 var(--sans); color: var(--ink-2); cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 38px; white-space: nowrap; }
+.hp .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+.hp .seg .n { font: 500 12px/1 var(--mono); color: var(--muted); }
+.hp .seg .n.hot { color: var(--accent); }
+.hp .filters { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.hp .row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+.hp .row::-webkit-scrollbar { display: none; }
+.hp .row .k { flex: none; width: 64px; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.hp .pill { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 12px; font: 500 13px/1 var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.hp .pill:hover { border-color: var(--line-2); color: var(--ink); }
+.hp .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.hp .list { display: flex; flex-direction: column; gap: 14px; padding: 18px 0 calc(48px + env(safe-area-inset-bottom)); }
+.hp .state { font: 400 14px/1.4 var(--mono); color: var(--muted); padding: 24px 4px; text-align: center; }
+.hp .state button { margin-top: 10px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.hp .group-label { font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 2px 0; display: flex; align-items: center; gap: 10px; }
+.hp .group-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.hp .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 18px 18px 16px 20px; position: relative; overflow: hidden; }
+.hp .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone, var(--line-2)); }
+.hp .card.done { --tone: var(--ok); }
+.hp .card.in_progress { --tone: var(--warn); }
+.hp .card.failed { --tone: var(--accent); }
+.hp .card.sev-high { --tone: var(--accent); }
+.hp .card.sev-mid { --tone: var(--warn); }
+.hp .card.sev-low { --tone: var(--done); }
+.hp .card.fixed { background: transparent; box-shadow: none; }
+.hp .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
+.hp .meta .sep { opacity: .5; }
+.hp .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 10px 5px 9px; font: 500 12px/1 var(--sans); white-space: nowrap; color: var(--tone); background: color-mix(in oklab, var(--tone) 14%, transparent); }
+.hp .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.hp .badges { margin-left: auto; display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.hp .badge.open { --tone: var(--accent); }
+.hp .badge.fixed { --tone: var(--ok); }
+.hp .card h2 { margin: 10px 0 0; font: 600 19px/1.3 var(--sans); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.hp .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hp .chip { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1 var(--sans); padding: 7px 11px 7px 9px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink-2); }
+.hp .chip svg { width: 13px; height: 13px; color: var(--accent); flex: none; }
+.hp .chip.client { background: transparent; color: var(--ink); }
+.hp .chip.client svg { color: var(--ink-2); }
+.hp .text { margin-top: 10px; font: 400 16px/1.6 var(--serif); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.hp .fbs { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hp .fb { border-radius: 14px; background: var(--bg-2); border: 1px solid transparent; padding: 10px 12px 8px; transition: border-color .15s, background .15s; }
+.hp .fb.filled { background: var(--ok-soft); }
+.hp .fb:focus-within { border-color: var(--line-2); background: var(--card); }
+.hp .fb .who { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 14px; }
+.hp .fb.filled .who { color: var(--ok); }
+.hp .fb .saved { margin-left: auto; text-transform: none; letter-spacing: 0; color: var(--ok); opacity: 0; transition: opacity .3s; }
+.hp .fb .saved.on { opacity: 1; }
+.hp .fb .saved.bad { color: var(--accent); }
+.hp .fb textarea { display: block; width: 100%; margin-top: 6px; border: 0; padding: 0; background: transparent; resize: none; overflow: hidden; font: 400 14.5px/1.5 var(--sans); color: var(--ink); min-height: 22px; outline: none; }
+.hp .fb textarea::placeholder { color: var(--muted); }
+.hp .fb .ro { margin-top: 6px; font: 400 14.5px/1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.hp .fb .ro.empty { color: var(--muted); }
+.hp details { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.hp summary { list-style: none; cursor: pointer; font: 500 12.5px/1 var(--mono); color: var(--muted); display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hp summary::-webkit-details-marker { display: none; }
+.hp summary::before { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.hp details[open] summary::before { transform: rotate(45deg); }
+.hp details .text { font-size: 15.5px; }
+.hp .open-note { display: inline-block; margin-top: 8px; font: 500 12.5px/1 var(--mono); color: var(--muted); text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.hp .open-note:hover { color: var(--ink); }
+.hp .corner { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 12px; z-index: 4; }
+@media (max-width: 860px) {
+  .hp .fbs { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .hp .bar { padding-right: 140px; }
+  .hp h1 { font-size: 20px; }
+  .hp .fbs { grid-template-columns: 1fr; }
+  .hp .card { padding: 16px 14px 14px 18px; border-radius: 18px; }
+  .hp .card h2 { font-size: 17.5px; }
+  .hp .text { font-size: 15.5px; }
+}
 </style>
 {{ defaultTemplate.UserSpaceScripts() }}
 </head>
 <body>
+<script type="application/json" id="helpers-data">{{ json(map("editable", currentUser.IsAdmin())) }}</script>
+<div class="hp">
 <div class="corner"><div mol_view_root="$trip2g_user_space"></div></div>
-<main>
-<header><h1>Задачи помощников</h1><p>Результаты работы для клиентов и журнал технических инцидентов</p></header>
-<nav aria-label="Раздел"><button id="tasks" aria-pressed="true">Задачи помощников</button><button id="incidents" aria-pressed="false">Инциденты</button></nav>
-<div class="filters"><label>Клиент<select id="client"><option value="">Все клиенты</option></select></label><label id="category-label">Тип задачи<select id="category"><option value="">Все типы</option></select></label><label id="status-label">Статус<select id="status"><option value="done">Решённые</option><option value="">Все статусы</option><option value="in_progress">В работе</option><option value="failed">Не выполнены</option></select></label></div>
-<p id="state" role="status">Загрузка…</p><button id="retry" hidden>Повторить загрузку</button><section id="list" aria-label="Список задач"></section>
-</main>
+<header class="top"><div class="top-in">
+  <div class="bar">
+    <div class="brand"><h1>Задачи помощников</h1><span class="count" id="count"></span></div>
+    <button class="icon-btn" id="theme" type="button" aria-label="Сменить тему"></button>
+  </div>
+  <div class="seg" role="group" aria-label="Раздел">
+    <button type="button" id="tasks" aria-pressed="true">Задачи <span class="n" id="tasks-n"></span></button>
+    <button type="button" id="incidents" aria-pressed="false">Инциденты <span class="n" id="incidents-n"></span></button>
+  </div>
+  <div class="filters">
+    <div class="row" id="client" role="group" aria-label="Клиент"></div>
+    <div class="row" id="category" role="group" aria-label="Тип задачи"></div>
+    <div class="row" id="status" role="group" aria-label="Статус"></div>
+  </div>
+</div></header>
+<main class="wrap"><section class="list" id="list" aria-live="polite"><p class="state">Загрузка…</p></section></main>
+</div>
 <script>
 (() => {
   const el = id => document.getElementById(id)
-  const labels = {done:'Решена',in_progress:'В работе',failed:'Не выполнена',open:'Открыт',fixed:'Исправлен',low:'Низкая',mid:'Средняя',high:'Высокая'}
+  const statusLabel = {done: 'Решена', in_progress: 'В работе', failed: 'Не выполнена'}
+  const statusPills = [['done', 'Решённые'], ['', 'Все'], ['in_progress', 'В работе'], ['failed', 'Не выполнены']]
+  const severityLabel = {low: 'Низкая', mid: 'Средняя', high: 'Высокая'}
+  const incidentLabel = {open: 'Открыт', fixed: 'Исправлен'}
+  const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+  const feedbackFields = [['buddy_feedback', 'Фидбек Бадди'], ['client_feedback', 'Фидбек клиента'], ['tech_comment', 'Комментарий тех. специалиста']]
+  const icons = {
+    person: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.7 5-3.7s4.4 1.3 5 3.7"/></svg>',
+    tag: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 8.6V3.2c0-.4.3-.7.7-.7h5.4l4.9 4.9a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4 0z"/><circle cx="5.6" cy="5.6" r="1"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'
+  }
+  const config = (() => {
+    try { return JSON.parse(el('helpers-data').textContent) || {} } catch { return {} }
+  })()
+  const editable = config.editable === true
   const url = new URL(location.href)
-  let view = url.searchParams.get('view') === 'incidents' ? 'incidents' : 'tasks'
-  let data = {tasks:[], incidents:[]}
+  const state = {
+    view: url.searchParams.get('view') === 'incidents' ? 'incidents' : 'tasks',
+    client: url.searchParams.get('client') || '',
+    category: url.searchParams.get('category') || '',
+    status: url.searchParams.has('status') ? url.searchParams.get('status') : 'done'
+  }
+  let data = {tasks: [], incidents: []}
+  let notes = {}
+
   const node = (tag, text, className) => {
     const n = document.createElement(tag)
-    n.textContent = text == null ? '' : String(text)
+    if (text != null) n.textContent = String(text)
     if (className) n.className = className
     return n
   }
+  const store = (key, value) => {
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value) } catch { return null }
+  }
   async function gql(query, variables) {
-    const response = await fetch('/_system/graphql', {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})})
+    const response = await fetch('/_system/graphql', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query, variables})})
     if (!response.ok) throw new Error('HTTP ' + response.status)
     const body = await response.json()
-    if (body.errors || !body.data) throw new Error('Ошибка запроса')
+    if (body.errors || !body.data) throw new Error((body.errors && body.errors[0] && body.errors[0].message) || 'Ошибка запроса')
     return body.data
   }
-  function options(id, values, selected) {
-    el(id).replaceChildren(el(id).options[0])
-    for (const value of [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'ru'))) {
-      const option = node('option', value)
-      option.value = value
-      el(id).append(option)
-    }
-    if ([...el(id).options].some(o => o.value === selected)) el(id).value = selected
+  const readQuery = 'query($paths:[String!]){notePaths(filter:{paths:$paths}){value content latestContentHash}}'
+  const saveQuery = 'mutation($input:UpdateNotesInput!){updateNotes(input:$input){__typename ... on UpdateNotesSuccessPayload{updated{path}} ... on UpdateNotesHashMismatchPayload{path} ... on UpdateNotesPatchNotFoundPayload{path} ... on ErrorPayload{message}}}'
+  const body = content => content.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '').trim()
+  const day = iso => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '')
+    return m ? Number(m[3]) + ' ' + months[Number(m[2]) - 1] : ''
   }
-  async function description(row, target) {
-    target.textContent = 'Загрузка описания…'
-    try {
-      const result = await gql('query($paths:[String!]){notePaths(filter:{paths:$paths}){value content}}', {paths:[row.path]})
-      const note = result.notePaths.find(n => n.value === row.path)
-      if (!note) throw new Error('Недоступно')
-      target.textContent = note.content.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/,'').trim() || 'Описание не заполнено'
-    } catch {
-      target.replaceChildren(node('span','Не удалось загрузить описание. '))
-      const retry = node('button','Повторить')
-      retry.onclick = () => description(row,target)
-      target.append(retry)
+  const short = iso => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '')
+    return m ? m[3] + '.' + m[2] : ''
+  }
+
+  function applyTheme() {
+    const saved = store('helpers-theme')
+    if (saved) document.documentElement.setAttribute('data-theme', saved)
+    else document.documentElement.removeAttribute('data-theme')
+    const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    el('theme').innerHTML = dark ? icons.sun : icons.moon
+  }
+  el('theme').onclick = () => {
+    const current = document.documentElement.getAttribute('data-theme')
+    const dark = current ? current === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    store('helpers-theme', dark ? 'light' : 'dark')
+    applyTheme()
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme)
+  applyTheme()
+
+  function pills(id, label, choices, current, set) {
+    const row = el(id)
+    row.replaceChildren(node('span', label, 'k'))
+    for (const [value, text] of choices) {
+      const b = node('button', text, 'pill')
+      b.type = 'button'
+      b.dataset.value = value
+      b.setAttribute('aria-pressed', String(value === current))
+      b.onclick = () => { set(value); render() }
+      row.append(b)
     }
   }
-  function render() {
-    const incident = view === 'incidents'
-    el('tasks').setAttribute('aria-pressed', String(!incident))
-    el('incidents').setAttribute('aria-pressed', String(incident))
-    el('category-label').hidden = incident
-    el('status-label').hidden = incident
-    el('list').setAttribute('aria-label', incident ? 'Журнал инцидентов' : 'Список задач')
-    for (const [key,value] of Object.entries({view,client:el('client').value,category:el('category').value,status:el('status').value})) {
-      if (value || key === 'status') url.searchParams.set(key,value)
+  const distinct = values => [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ru'))
+
+  function syncUrl() {
+    for (const [key, value] of Object.entries(state)) {
+      if (key === 'status' ? state.view === 'tasks' : value) url.searchParams.set(key, value)
       else url.searchParams.delete(key)
     }
-    history.replaceState(null,'',url)
-    const rows = data[view].filter(r => (!el('client').value || r.client_name === el('client').value) && (incident || ((!el('category').value || r.category === el('category').value) && (!el('status').value || r.status === el('status').value)))).sort((a,b)=>String(b.solved_at || b.date).localeCompare(String(a.solved_at || a.date)) || String(a.title).localeCompare(String(b.title),'ru'))
-    el('state').textContent = (incident ? 'Инцидентов: ' : 'Задач: ') + rows.length
-    el('list').replaceChildren()
-    if (!rows.length) el('list').append(node('p','По выбранным фильтрам записей нет.'))
-    for (const row of rows) {
-      const card = node('article','')
-      card.append(node('h2', row.title), node('p',[row.client_name,'Агент ' + row.agent_id,incident ? labels[row.severity] : row.category,labels[row.status] || row.status,row.solved_at || row.date].filter(Boolean).join(' · '),'meta'))
-      const details = node('details','')
-      details.append(node('summary',incident ? 'Что произошло и что сделано' : 'Описание и фидбек'))
-      const body = node('p','','description')
-      details.append(body)
-      let loaded = false
-      details.ontoggle = () => { if (details.open && !loaded) { loaded = true; description(row,body) } }
-      if (!incident) {
-        const feedback = node('div','','feedback')
-        for (const [label,value] of [['Фидбек Бадди',row.buddy_feedback],['Фидбек клиента',row.client_feedback]]) {
-          const field = node('div','')
-          field.append(node('strong',label),node('p',value || 'Пока нет фидбека'))
-          feedback.append(field)
-        }
-        details.append(feedback,node('p','Чтобы добавить или изменить фидбек, попросите PM-агента обновить эту задачу.'))
-      }
-      if (row.permalink) {
-        const linkUrl = new URL(row.permalink,location.origin)
-        if (linkUrl.origin === location.origin && ['http:','https:'].includes(linkUrl.protocol)) {
-          const link = node('a','Открыть заметку')
-          link.href = linkUrl.href
-          details.append(link)
-        }
-      }
-      card.append(details)
-      el('list').append(card)
+    if (state.view === 'tasks') url.searchParams.delete('view')
+    history.replaceState(null, '', url)
+  }
+
+  function autosize(t) {
+    t.style.height = 'auto'
+    t.style.height = t.scrollHeight + 'px'
+  }
+
+  async function save(row, field, value, box, mark) {
+    if ((row[field] || '') === value) return
+    mark.textContent = 'сохраняю…'
+    mark.className = 'saved on'
+    try {
+      const note = (await gql(readQuery, {paths: [row.path]})).notePaths.find(n => n.value === row.path)
+      if (!note) throw new Error('заметка недоступна')
+      const change = {meta: {path: row.path, set: {[field]: value}, unset: [], expectedHash: note.latestContentHash}}
+      const res = (await gql(saveQuery, {input: {changes: [change]}})).updateNotes
+      if (res.__typename === 'UpdateNotesHashMismatchPayload') throw new Error('заметку только что изменили, обновите страницу')
+      if (res.__typename !== 'UpdateNotesSuccessPayload') throw new Error(res.message || 'не сохранилось')
+      row[field] = value
+      box.classList.toggle('filled', value !== '')
+      mark.textContent = 'сохранено'
+      setTimeout(() => { if (mark.textContent === 'сохранено') mark.className = 'saved' }, 1800)
+    } catch (error) {
+      mark.textContent = 'не сохранилось: ' + error.message
+      mark.className = 'saved on bad'
     }
   }
+
+  function feedback(row) {
+    const wrap = node('div', null, 'fbs')
+    for (const [field, label] of feedbackFields) {
+      const value = row[field] || ''
+      const box = node('div', null, 'fb' + (value ? ' filled' : ''))
+      box.dataset.field = field
+      const who = node('div', null, 'who')
+      who.append(node('span', label))
+      const mark = node('span', '', 'saved')
+      who.append(mark)
+      box.append(who)
+      if (editable) {
+        const t = document.createElement('textarea')
+        t.rows = 1
+        t.value = value
+        t.placeholder = 'Добавить…'
+        t.setAttribute('aria-label', label)
+        t.oninput = () => autosize(t)
+        t.onkeydown = e => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); t.blur() }
+          if (e.key === 'Escape') { t.value = row[field] || ''; autosize(t); t.blur() }
+        }
+        t.onblur = () => save(row, field, t.value.trim(), box, mark)
+        box.append(t)
+        requestAnimationFrame(() => autosize(t))
+      } else {
+        box.append(node('div', value || 'Пока пусто', 'ro' + (value ? '' : ' empty')))
+      }
+      wrap.append(box)
+    }
+    return wrap
+  }
+
+  function description(row, label) {
+    const details = node('details')
+    details.append(node('summary', label))
+    const note = notes[row.path]
+    details.append(node('div', note ? (body(note.content) || 'Описание не заполнено') : 'Описание видно после входа', 'text'))
+    if (row.permalink) {
+      const link = new URL(row.permalink, location.origin)
+      if (link.origin === location.origin) {
+        const a = node('a', 'открыть заметку →', 'open-note')
+        a.href = link.href
+        details.append(a)
+      }
+    }
+    return details
+  }
+
+  function chips(row) {
+    const box = node('div', null, 'chips')
+    if (row.client_name) {
+      const c = node('span', null, 'chip client')
+      c.innerHTML = icons.person
+      c.append(node('span', row.client_name))
+      box.append(c)
+    }
+    if (row.category) {
+      const c = node('span', null, 'chip')
+      c.innerHTML = icons.tag
+      c.append(node('span', row.category))
+      box.append(c)
+    }
+    return box
+  }
+
+  function taskCard(row) {
+    const card = node('article', null, 'card ' + (row.status || ''))
+    card.dataset.path = row.path
+    const meta = node('div', null, 'meta')
+    meta.append(node('span', 'агент ' + row.agent_id), node('span', '·', 'sep'), node('span', short(row.solved_at)))
+    const badges = node('span', null, 'badges')
+    badges.append(node('span', statusLabel[row.status] || row.status, 'badge'))
+    meta.append(badges)
+    card.append(meta, node('h2', row.title), chips(row), feedback(row), description(row, 'описание'))
+    return card
+  }
+
+  function incidentCard(row) {
+    const card = node('article', null, 'card sev-' + row.severity + (row.status === 'fixed' ? ' fixed' : ''))
+    card.dataset.path = row.path
+    const meta = node('div', null, 'meta')
+    meta.append(node('span', 'агент ' + row.agent_id))
+    const badges = node('span', null, 'badges')
+    badges.append(node('span', severityLabel[row.severity] || row.severity, 'badge'), node('span', incidentLabel[row.status] || row.status, 'badge ' + row.status))
+    meta.append(badges)
+    card.append(meta, node('h2', row.title), chips(row))
+    const note = notes[row.path]
+    if (note) card.append(node('div', body(note.content), 'text'))
+    return card
+  }
+
+  function render() {
+    const incident = state.view === 'incidents'
+    el('tasks').setAttribute('aria-pressed', String(!incident))
+    el('incidents').setAttribute('aria-pressed', String(incident))
+    const all = data[state.view]
+    pills('client', 'Клиент', [['', 'Все'], ...distinct([...data.tasks, ...data.incidents].map(r => r.client_name)).map(v => [v, v])], state.client, v => { state.client = v })
+    el('category').hidden = incident
+    el('status').hidden = incident
+    pills('category', 'Тип', [['', 'Все'], ...distinct(data.tasks.map(r => r.category)).map(v => [v, v])], state.category, v => { state.category = v })
+    pills('status', 'Статус', statusPills, state.status, v => { state.status = v })
+    syncUrl()
+    const rows = all
+      .filter(r => !state.client || r.client_name === state.client)
+      .filter(r => incident || ((!state.category || r.category === state.category) && (!state.status || r.status === state.status)))
+      .sort((a, b) => String(b.solved_at || b.date).localeCompare(String(a.solved_at || a.date)) || String(a.title).localeCompare(String(b.title), 'ru'))
+    const done = data.tasks.filter(r => r.status === 'done').length
+    const open = data.incidents.filter(r => r.status === 'open').length
+    el('count').textContent = done + ' решено'
+    el('tasks-n').textContent = data.tasks.length
+    el('incidents-n').textContent = open ? open + ' откр.' : data.incidents.length
+    el('incidents-n').className = 'n' + (open ? ' hot' : '')
+    const list = el('list')
+    list.replaceChildren()
+    if (!rows.length) {
+      list.append(node('p', 'По выбранным фильтрам записей нет', 'state'))
+      return
+    }
+    let last = ''
+    for (const row of rows) {
+      const date = row.solved_at || row.date
+      if (date !== last) {
+        list.append(node('div', day(date) || 'без даты', 'group-label'))
+        last = date
+      }
+      list.append(incident ? incidentCard(row) : taskCard(row))
+    }
+  }
+
   async function load() {
-    el('retry').hidden = true
-    el('state').textContent = 'Загрузка…'
+    el('list').replaceChildren(node('p', 'Загрузка…', 'state'))
     try {
-      const result = await gql('query($input:NoteQueryInput!){noteQuery(input:$input){__typename ... on NoteQueryPayload{result} ... on ErrorPayload{message}}}',{input:{query:'[[helper_tasks]]',params:{}}})
-      if (result.noteQuery.__typename !== 'NoteQueryPayload') throw new Error('Запрос недоступен')
+      const result = await gql('query($input:NoteQueryInput!){noteQuery(input:$input){__typename ... on NoteQueryPayload{result} ... on ErrorPayload{message}}}', {input: {query: '[[helper_tasks]]', params: {}}})
+      if (result.noteQuery.__typename !== 'NoteQueryPayload') throw new Error(result.noteQuery.message)
       data = result.noteQuery.result
       if (!Array.isArray(data.tasks) || !Array.isArray(data.incidents)) throw new Error('Неверные данные')
-      options('client',[...data.tasks,...data.incidents].map(r=>r.client_name),url.searchParams.get('client'))
-      options('category',data.tasks.map(r=>r.category),url.searchParams.get('category'))
-      const status = url.searchParams.get('status')
-      el('status').value = status === null ? 'done' : status
+      const paths = [...data.tasks, ...data.incidents].map(r => r.path)
+      notes = {}
+      if (paths.length) {
+        try {
+          for (const n of (await gql(readQuery, {paths})).notePaths) notes[n.value] = n
+        } catch {
+          notes = {}
+        }
+      }
       render()
     } catch {
-      el('state').textContent = 'Не удалось загрузить записи. Проверьте доступ к базе знаний и повторите загрузку.'
-      el('retry').hidden = false
+      const p = node('div', null, 'state')
+      p.append(node('div', 'Не удалось загрузить записи. Проверьте вход и доступ к базе знаний.'))
+      const retry = node('button', 'Повторить')
+      retry.type = 'button'
+      retry.onclick = load
+      p.append(retry)
+      el('list').replaceChildren(p)
     }
   }
-  for (const id of ['client','category','status']) el(id).onchange = render
-  for (const id of ['tasks','incidents']) el(id).onclick = () => { view = id; render() }
-  el('retry').onclick = load
+
+  el('tasks').onclick = () => { state.view = 'tasks'; render() }
+  el('incidents').onclick = () => { state.view = 'incidents'; render() }
   load()
 })()
 </script>
