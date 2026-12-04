@@ -46,6 +46,7 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
 .hp .filters { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .hp .row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
 .hp .row::-webkit-scrollbar { display: none; }
+.hp .row.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
 .hp .row .k { flex: none; width: 64px; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .hp .pill { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 12px; font: 500 13px/1 var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .hp .pill:hover { border-color: var(--line-2); color: var(--ink); }
@@ -82,7 +83,7 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
 .hp .fb { border-radius: 14px; background: var(--field); border: 1px solid transparent; padding: 10px 12px 8px; transition: border-color .15s, background .15s; }
 .hp .fb.filled { background: var(--ok-soft); }
 .hp .fb:focus-within { border-color: var(--line-2); background: var(--card); }
-.hp .fb .who { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 14px; }
+.hp .fb .who { font: 500 11.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; align-items: flex-start; gap: 8px; min-height: 2.4em; }
 .hp .fb.filled .who { color: var(--ok); }
 .hp .fb .saved { margin-left: auto; text-transform: none; letter-spacing: 0; color: var(--ok); opacity: 0; transition: opacity .3s; }
 .hp .fb .saved.on { opacity: 1; }
@@ -107,6 +108,7 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
   .hp .fbs { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
+  .hp .fb .who { min-height: 0; }
   .hp h1 { font-size: 20px; }
   .hp .fbs { grid-template-columns: 1fr; }
   .hp .card { padding: 16px 14px 14px 18px; border-radius: 18px; }
@@ -199,7 +201,10 @@ html body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/
       b.onclick = () => { set(value); render() }
       row.append(b)
     }
+    requestAnimationFrame(() => fade(row))
+    row.onscroll = () => fade(row)
   }
+  const fade = row => row.classList.toggle('more', row.scrollLeft + row.clientWidth < row.scrollWidth - 4)
   const distinct = values => [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'ru'))
 
   function syncUrl() {
