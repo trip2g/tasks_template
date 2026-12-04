@@ -396,3 +396,39 @@ To try a local bundle, serve `dist/` and point the layouts at it:
   becomes `status: In progress`.
 - Air-gapped instances that cannot reach github.com have to serve
   `tasks.js` themselves and edit the URL in both layouts.
+
+## Helper tasks and incidents (0.4.0)
+
+`layout: helpers` provides a Russian list with client and category filters,
+completed tasks by default, a separate incident journal, and three comment
+fields on every task that an admin edits in place.
+It is independent of the existing board bundle and preserves points and velocity.
+Run `sh scripts/build-helpers.sh` to package just this additive layout, or
+`npm run build` to package everything. Copy `dist/helpers.html` to
+`_layouts/helpers.html` and `dist/helper_tasks.md` to `queries/helper_tasks.md`.
+Create a new page with `layout: helpers` and a title. Do not replace existing cards.
+The query respects the visitor's note permissions. A public dashboard needs its
+page and the intended task/incident notes to be readable by guests; installing
+this layout does not change access to any notes.
+
+Task notes are `helper_tasks/<slug>.md` with `kind: helper_task`, integer `agent_id`,
+`client_name`, `category` (a short Russian label), `title`, `status`
+(`done`, `in_progress`, `failed`), `solved_at` (`YYYY-MM-DD`), `buddy_feedback`,
+`client_feedback` and `tech_comment`. Keep unfilled feedback as empty strings. The body describes
+what was done. Helper tasks live outside `tasks/` and carry no `type`, so existing board queries
+and anything shared with `tasks/**` keep their original meaning.
+
+Incident notes are `incidents/<slug>.md` with `kind: incident`, `date`,
+`client_name`, integer `agent_id`, `severity` (`low`, `mid`, `high`), `title`,
+and `status` (`open`, `fixed`). People record incidents in these notes; the body
+describes what happened and what was done. The journal displays those records.
+The three comment fields are always shown. A viewer the board would let edit
+(`currentUser.IsAdmin()`) edits them in place; Enter or leaving the field saves
+through `updateNotes` with a `meta` change and the note's `latestContentHash`,
+the same write the board makes when a card changes column. Everyone else sees
+them read-only. The description stays folded until opened. Client content is rendered as text, never inserted as HTML.
+
+Validation: `node tests/helpers/browser.cjs` exercises filters, task details,
+feedback labels, incidents, empty results, URL persistence and text rendering
+with generic fixtures using Playwright. The helper query fixture runs with the
+existing query test suite. No client data belongs in this repository.

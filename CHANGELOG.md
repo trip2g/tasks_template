@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- Add the Russian `helpers` layout: client/type filters, task details, feedback, and incident journal.
+- Add the permission-scoped `helper_tasks` query without changing existing boards.
+- Package `helpers.html` and `helper_tasks.md` as additive release assets.
+
 ## 0.3.0
 
 - Points, as in Pivotal Tracker. A task carries `points`; a board lists the

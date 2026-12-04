@@ -34,4 +34,5 @@ mkdir -p "$dist"
 } > "$dist/tasks.js"
 
 cp "$repo/_layouts/tasks.html" "$repo/_layouts/boards.html" "$repo/queries/tasks_board.md" "$repo/queries/boards_index.md" "$dist/"
+cp "$repo/_layouts/helpers.html" "$repo/queries/helper_tasks.md" "$dist/"
 ls -l "$dist"
