@@ -102,7 +102,7 @@ tasks_filter:
 | `tasks_query` | `"[[tasks_board]]"` | the note query that picks the cards |
 | `done` | the last column | statuses that count as finished, e.g. `[Done, Dropped]` |
 | `metrics` | Active, Overdue, Blocked | the counts above the columns, see Metrics below |
-| `points` | `[0, 1, 2, 3, 5, 8]` | the estimates a card may take, sorted and unique, see Points and velocity below |
+| `points` | `[0, 1, 2, 3, 5, 8]` | the estimates a card may take, sorted and unique; `false` or `null` switches points and velocity off, see Points and velocity below |
 | `iteration_days` | `7` | the length of an iteration; iterations start on a Monday |
 | `velocity_iterations` | `3` | how many complete iterations the velocity averages |
 
@@ -164,6 +164,10 @@ A task counts in the iteration of its `done` date, which the board writes
 when a card enters the done column and removes when it leaves it; a finished
 task without `done` is not counted. Velocity and column sums follow the
 owner filter and the search, like the metrics.
+
+A board that does not estimate sets `points: false` (or `points: null`): its
+cards show no bars, its columns no sums, and its header no velocity. An
+absent `points` keeps the default list.
 
 ### One person's tasks
 

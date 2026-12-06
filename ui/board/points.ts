@@ -8,6 +8,11 @@ namespace $ {
 		return valid ? given as number[] : $trip2gtasks_board_points_default
 	}
 
+	export function $trip2gtasks_board_points_enabled(meta: Record<string, unknown>) {
+		if (!Object.hasOwn(meta, 'points')) return true
+		return meta.points !== null && meta.points !== false
+	}
+
 	export function $trip2gtasks_board_points_value(raw: string | undefined): number | null {
 		const text = (raw ?? '').trim()
 		if (!/^\d+(\.\d+)?$/.test(text)) return null

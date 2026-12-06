@@ -12,6 +12,13 @@ namespace $ {
 	})
 
 	$mol_test({
+		'points are on unless the board sets them to null or false'() {
+			$mol_assert_equal($trip2gtasks_board_points_enabled({}), true)
+			$mol_assert_equal($trip2gtasks_board_points_enabled({ points: [1, 2, 4] }), true)
+			$mol_assert_equal($trip2gtasks_board_points_enabled({ points: null }), false)
+			$mol_assert_equal($trip2gtasks_board_points_enabled({ points: false }), false)
+		},
+
 
 		'a board without points gets 0, 1, 2, 3, 5, 8'() {
 			$mol_assert_equal($trip2gtasks_board_points_scale(undefined), [0, 1, 2, 3, 5, 8])
