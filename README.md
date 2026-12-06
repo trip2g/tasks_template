@@ -169,6 +169,35 @@ A board that does not estimate sets `points: false` (or `points: null`): its
 cards show no bars, its columns no sums, and its header no velocity. An
 absent `points` keeps the default list.
 
+### Tags
+
+A tag is a note with `type: task-tag`, by convention in `task_tags/`:
+
+```yaml
+---
+type: task-tag
+color: purple
+---
+Visual work: layouts, photos, fonts. A designer looks at it before it ships.
+```
+
+A task links its tags in `task_tags` (not `tags`, which Obsidian reads as
+hashtags): `task_tags: ["[[Design]]", "[[Bug]]"]`. Renaming the tag note in
+Obsidian updates the links.
+
+- **A card** shows each tag as a chip in the tag's `color` (red, orange,
+  yellow, green, teal, blue, cyan, purple, pink, gray); a tag without one
+  gets a colour from its name.
+- **A click on a chip**, or the tag list in the header, shows only the cards
+  with that tag and writes `?tag=<name>` into the address. The tag note's
+  text shows above the columns, with Open to edit it.
+- **The edit window** lists every tag as a checkbox; «New tag» adds one, and
+  saving creates its note beside the other tag notes.
+
+The board query returns the names a card links (`tags`) and every tag note
+(`tags` at the top), so a board with its own query gets tags by returning
+the same two fields.
+
 ### One person's tasks
 
 A click on a name on a card filters the board to that person and writes

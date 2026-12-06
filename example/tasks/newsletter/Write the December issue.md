@@ -8,6 +8,7 @@ owner: "Sam"
 due: 2026-12-01
 disposition: active
 free: true
+task_tags: ["[[Content]]"]
 ---
 # Write the December issue
 

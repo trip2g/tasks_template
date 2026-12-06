@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Tags, as in Kaiten. A tag is a note with `type: task-tag` (by convention
+  in `task_tags/`), an optional `color` and a text saying what it means. A
+  task links them in `task_tags: ["[[Design]]"]`. Cards show them as chips;
+  a click on a chip or the tag list in the header filters the board, puts
+  `?tag=` in the address and shows the tag's text above the columns. The
+  edit window has a checkbox per tag and «New tag», which creates the note.
+  The agent skill tags tasks and creates tag notes with a description
+  (`tasks.py tag`, `tasks.py tags`); the task validator warns about a
+  `task_tags` entry that is not a link.
 - A board can switch points off: `points: false` or `points: null` hides the
   bars on its cards, the sums in its column heads and the velocity in its
   header. The board validator accepts both, and the agent skill refuses

@@ -17,6 +17,14 @@ namespace $.$$ {
 		disposition: string
 		done: string
 		flags?: Record<string, boolean>
+		tags?: string[]
+	}
+
+	export type $trip2gtasks_board_tag = {
+		name: string
+		path: string
+		permalink: string
+		color: string
 	}
 
 	export type $trip2gtasks_board_data = {
@@ -24,6 +32,7 @@ namespace $.$$ {
 		columns: string[]
 		done_column: string
 		tasks: $trip2gtasks_board_card[]
+		tags: $trip2gtasks_board_tag[]
 	}
 
 	type Move = { from: string, to: string }
@@ -41,6 +50,7 @@ namespace $.$$ {
 		before: $trip2gtasks_board_facts
 		after: $trip2gtasks_board_facts
 		owner_new: string
+		tag_new: string
 		busy: boolean
 		error: string
 	}
@@ -121,6 +131,7 @@ namespace $.$$ {
 				columns,
 				done_column: data.done_column ?? columns[columns.length - 1] ?? '',
 				tasks: Array.isArray(data.tasks) ? data.tasks : [],
+				tags: Array.isArray(data.tags) ? data.tags : [],
 			}
 		}
 
@@ -158,6 +169,7 @@ namespace $.$$ {
 
 			return [
 				this.Metrics(),
+				...this.tag_known(this.tag_filter()) ? [this.Tag_about()] : [],
 				...this.notice() ? [this.Problem()] : [],
 				...this.editable() ? [] : [this.Signin()],
 				this.Swipe_hint(),
@@ -237,16 +249,89 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		override tag_filter(next?: string) {
+			if (next === undefined) return $trip2gtasks_board_param_from($trip2gtasks_env_search(), 'tag')
+			$trip2gtasks_env_replace_search($trip2gtasks_board_param_search($trip2gtasks_env_search(), 'tag', next))
+			return next
+		}
+
+		tags_of(card: $trip2gtasks_board_card) {
+			return card.tags ?? []
+		}
+
+		@$mol_mem
+		tag_map() {
+			return new Map(this.board().tags.map(tag => [tag.name, tag]))
+		}
+
+		tag_known(name: string) {
+			return Boolean(name) && this.tag_map().has(name)
+		}
+
+		@$mol_mem
+		tag_names() {
+			return [...new Set([...this.board().tags.map(tag => tag.name), ...this.cards().flatMap(card => this.tags_of(card))])].sort()
+		}
+
+		override tag_options() {
+			return { '': this.all_tags_label(), ...Object.fromEntries(this.tag_names().map(name => [name, name])) }
+		}
+
+		override tag_clear() {
+			this.tag_filter('')
+			return null
+		}
+
+		override tag_about_title() {
+			return this.tag_about_label().replace('{tag}', this.tag_filter())
+		}
+
+		override tag_about_uri() {
+			const tag = this.tag_map().get(this.tag_filter())
+			return tag ? $trip2gtasks_env_url(tag.permalink) : ''
+		}
+
+		@$mol_mem
+		override tag_about_html() {
+			const tag = this.tag_map().get(this.tag_filter())
+			if (!tag) return ''
+			return $trip2gtasks_board_note({ input: { path: tag.permalink, referer: '' } }, { revalidate: false }).note?.html ?? ''
+		}
+
+		tag_key_of(key: string) {
+			const [path, name] = key.split('\n')
+			return { path, name }
+		}
+
+		override tag_mark_title(key: string) {
+			return this.tag_key_of(key).name
+		}
+
+		override tag_mark_hue(key: string) {
+			const { name } = this.tag_key_of(key)
+			return String($trip2gtasks_board_tag_hue(name, this.tag_map().get(name)?.color ?? '', hue_buckets))
+		}
+
+		override tag_pick(key: string, event?: Event) {
+			event?.stopPropagation()
+			const { name } = this.tag_key_of(key)
+			this.tag_filter(this.tag_filter() === name ? '' : name)
+			return null
+		}
+
+		@$mol_mem
 		visible() {
 			const query = this.search().trim().toLowerCase()
 			const owner = this.owner_filter()
+			const tag = this.tag_filter()
 
 			return this.cards().filter(card => {
 				if (card.disposition === 'cancelled') return false
 				if (owner === nobody && card.owner) return false
 				if (owner && owner !== nobody && !this.owners_of(card).includes(owner)) return false
+				if (tag && !this.tags_of(card).includes(tag)) return false
 				if (!query) return true
-				const haystack = [card.title, card.owner, card.project, card.blocked, card.status].join('\n').toLowerCase()
+				const haystack = [card.title, card.owner, card.project, card.blocked, card.status, ...this.tags_of(card)].join('\n').toLowerCase()
 				return haystack.includes(query)
 			})
 		}
@@ -409,6 +494,7 @@ namespace $.$$ {
 			const card = this.card(path)
 			return [
 				this.Owner_mark(path),
+				...this.tags_of(card).map(name => this.Tag_mark(`${path}\n${name}`)),
 				...card.priority ? [this.Priority_mark(path)] : [],
 				...card.due ? [this.Due_mark(path)] : [],
 				...card.blocked ? [this.Blocked_mark(path)] : [],
@@ -472,7 +558,12 @@ namespace $.$$ {
 		}
 
 		override board_tools() {
-			return [...this.points_enabled() ? [this.Velocity()] : [], this.Owner(), this.Search()]
+			return [
+				...this.points_enabled() ? [this.Velocity()] : [],
+				...this.tag_names().length ? [this.Tag()] : [],
+				this.Owner(),
+				this.Search(),
+			]
 		}
 
 		override column_head_sub(key: string) {
@@ -1002,6 +1093,7 @@ namespace $.$$ {
 				title: card.title,
 				status: card.status,
 				owners: this.owners_of(card),
+				tags: this.tags_of(card),
 				due: card.due,
 				blocked: card.blocked,
 				priority: (card.priority ?? '').trim(),
@@ -1016,6 +1108,7 @@ namespace $.$$ {
 				before: facts,
 				after: { ...facts },
 				owner_new: '',
+				tag_new: '',
 				busy: false,
 				error: '',
 			})
@@ -1106,6 +1199,58 @@ namespace $.$$ {
 			return next
 		}
 
+		override editor_tag_new(next?: string) {
+			if (next !== undefined) this.editor_patch({ tag_new: next })
+			return this.editor_draft()?.tag_new ?? ''
+		}
+
+		override editor_tag_add() {
+			const draft = this.editor_draft()
+			const name = draft?.tag_new.trim()
+			if (!draft || !name) return null
+			if (!$trip2gtasks_board_tag_name_ok(name)) {
+				this.editor_patch({ error: this.tag_name_bad_label() })
+				return null
+			}
+
+			const tags = draft.after.tags.includes(name) ? draft.after.tags : [...draft.after.tags, name]
+			this.editor_patch({ after: { ...draft.after, tags }, tag_new: '', error: '' })
+			return null
+		}
+
+		@$mol_mem
+		editor_tag_names() {
+			const draft = this.editor_draft()
+			if (!draft) return []
+			return [...new Set([...this.tag_names(), ...draft.before.tags, ...draft.after.tags])].sort()
+		}
+
+		override editor_tag_views() {
+			return this.editor_tag_names().map(name => this.Editor_tag_check(name))
+		}
+
+		override editor_tag_name(name: string) {
+			return name
+		}
+
+		override editor_tag_on(name: string, next?: boolean) {
+			const draft = this.editor_draft()
+			if (!draft) return false
+
+			const on = draft.after.tags.includes(name)
+			if (next === undefined || next === on) return on
+
+			const tags = next ? [...draft.after.tags, name] : draft.after.tags.filter(tag => tag !== name)
+			this.editor_after({ tags })
+			return next
+		}
+
+		new_tag_notes(tags: string[]) {
+			const known = this.tag_map()
+			const folder = $trip2gtasks_board_tag_folder(this.board().tags.map(tag => tag.path))
+			return tags.filter(name => !known.has(name)).map(name => $trip2gtasks_board_tag_note(folder, name))
+		}
+
 		override priority_options() {
 			const known = [...new Set(this.cards().map(card => (card.priority ?? '').trim().toLowerCase()).filter(Boolean))]
 			const standard = ['low', 'medium', 'high']
@@ -1164,6 +1309,10 @@ namespace $.$$ {
 					const upsert = { path: draft.path, content: draft.head + text, expectedHash: hash }
 					if (!this.apply(draft.path, { upsert })) return this.editor_close()
 					hash = undefined
+				}
+
+				for (const upsert of this.new_tag_notes(draft.after.tags)) {
+					if (!this.apply(upsert.path, { upsert })) return this.editor_close()
 				}
 
 				if (!$trip2gtasks_board_edit_empty(change)) {

@@ -43,7 +43,11 @@ local conflict = values(std.get(meta, 'status_conflict', null));
   if std.objectHas(meta, 'points') && meta.points != null && !(std.isNumber(meta.points) && meta.points >= 0)
   then [{level: 'warning', msg: 'points must be a number such as 3, so the board and its velocity count it'}]
   else []
-) + (
+) + [
+  {level: 'warning', msg: 'task_tags takes links such as "[[Design]]": ' + t}
+  for t in values(std.get(meta, 'task_tags', null))
+  if !(std.startsWith(t, '[[') && std.endsWith(t, ']]'))
+] + (
   if std.objectHas(meta, 'blocked') && meta.blocked != null && !std.isString(meta.blocked)
   then [{level: 'error', msg: 'blocked must be text: the reason the task cannot move'}]
   else []

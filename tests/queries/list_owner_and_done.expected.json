@@ -6,6 +6,7 @@
       "Dropped"
    ],
    "done_column": "Dropped",
+   "tags": [ ],
    "tasks": [
       {
          "blocked": "",
@@ -27,6 +28,7 @@
          "priority": "",
          "project": "",
          "status": "Doing",
+         "tags": [ ],
          "title": "Pair on the checkout"
       },
       {
@@ -49,6 +51,7 @@
          "priority": "",
          "project": "",
          "status": "Dropped",
+         "tags": [ ],
          "title": "Old idea"
       }
    ],

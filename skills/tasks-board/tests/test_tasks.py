@@ -97,6 +97,24 @@ class Commands(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertNotIn('points:', (self.vault / path).read_text())
 
+    def test_tag_adds_links_and_creates_a_missing_tag_note(self):
+        path = 'tasks/website/Collect testimonials.md'
+        out = run(self.vault, 'tag', path, 'Content', 'Research', '--describe', 'Finding things out first.')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('task_tags: ["[[Content]]", "[[Research]]"]\n', (self.vault / path).read_text())
+        created = (self.vault / 'task_tags' / 'Research.md').read_text()
+        self.assertEqual(created, '---\ntype: task-tag\n---\nFinding things out first.\n')
+        self.assertIn('Research', run(self.vault, 'tags').stdout)
+
+    def test_tag_remove_and_bad_names(self):
+        path = 'tasks/website/Draft the pricing page.md'
+        out = run(self.vault, 'tag', path, 'Design', '--remove')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('task_tags: ["[[Content]]"]\n', (self.vault / path).read_text())
+        run(self.vault, 'tag', path, 'Content', '--remove')
+        self.assertNotIn('task_tags', (self.vault / path).read_text())
+        self.assertNotEqual(run(self.vault, 'tag', path, 'a/b').returncode, 0)
+
     def test_status_changes_one_line(self):
         path = 'tasks/website/Collect testimonials.md'
         before = (self.vault / path).read_text()

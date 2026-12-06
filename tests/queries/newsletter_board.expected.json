@@ -6,6 +6,26 @@
       "Done"
    ],
    "done_column": "Done",
+   "tags": [
+      {
+         "color": "red",
+         "name": "Bug",
+         "path": "task_tags/Bug.md",
+         "permalink": "/task_tags/bug"
+      },
+      {
+         "color": "blue",
+         "name": "Content",
+         "path": "task_tags/Content.md",
+         "permalink": "/task_tags/content"
+      },
+      {
+         "color": "purple",
+         "name": "Design",
+         "path": "task_tags/Design.md",
+         "permalink": "/task_tags/design"
+      }
+   ],
    "tasks": [
       {
          "blocked": "",
@@ -27,6 +47,7 @@
          "priority": "",
          "project": "Newsletter",
          "status": "In review",
+         "tags": [ ],
          "title": "Clean the subscriber list"
       },
       {
@@ -49,6 +70,7 @@
          "priority": "",
          "project": "Newsletter",
          "status": "Inbox",
+         "tags": [ ],
          "title": "Pick a sending day"
       },
       {
@@ -71,6 +93,9 @@
          "priority": "",
          "project": "Newsletter",
          "status": "Planned",
+         "tags": [
+            "Content"
+         ],
          "title": "Write the December issue"
       }
    ],
