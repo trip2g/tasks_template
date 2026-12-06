@@ -85,7 +85,7 @@ test.describe('velocity', () => {
 		await open(page)
 
 		const trigger = board(page).locator('[trip2gtasks_board_velocity_trigger]')
-		await expect(trigger).toHaveText(/^Velocity \d+$/)
+		await expect(trigger).toHaveText(/^Velocity \d+(\.\d{1,2})?$/)
 
 		await trigger.click()
 		await expect(board(page).locator('[trip2gtasks_board_velocity_bar]')).toHaveCount(8)

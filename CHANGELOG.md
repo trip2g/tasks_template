@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The done column keeps at most `tasks_done_limit` cards in view, the
+  newest by `done` (5 unless the board says otherwise); the rest fold under
+  «Done earlier» with the old ones. A busy week no longer stretches the
+  column down the page.
+- Velocity is shown to two decimals (`1.67`), not rounded down to `1`.
 - A text field of the edit window selects its text when the keyboard
   focuses it, so typing replaces the value; before, Tab put the caret at
   the start and a typed date was glued to the old one

@@ -99,6 +99,7 @@ tasks_filter:
 | `tasks_filter` | `{}` (all tasks) | frontmatter key → value; a list of values means any of them: `owner: [Leo, Sam]` |
 | `tasks_columns` | `[Inbox, Planned, In progress, Blocked, Done]` | the columns, left to right; **the last one is the done column** |
 | `tasks_done_days` | `14` | done cards older than this many days (by `done`, else `due`; undated ones too) fold under «Done earlier» |
+| `tasks_done_limit` | `5` | at most this many of the newest done cards stay in view; the rest fold under «Done earlier» too |
 | `tasks_query` | `"[[tasks_board]]"` | the note query that picks the cards |
 | `done` | the last column | statuses that count as finished, e.g. `[Done, Dropped]` |
 | `metrics` | Active, Overdue, Blocked | the counts above the columns, see Metrics below |
@@ -154,8 +155,8 @@ in its frontmatter. The board's `points` lists the values a card may take,
   removes the key.
 - **A column head** shows the sum of the points of its cards.
 - **Velocity** sits beside the owner list: the points of the tasks finished
-  in the last `velocity_iterations` complete iterations, averaged and rounded
-  down. The iteration in progress does not count. A click opens the last
+  in the last `velocity_iterations` complete iterations, averaged to two
+  decimals. The iteration in progress does not count. A click opens the last
   eight iterations as bars, the average as a line across them, and how many
   tasks were finished without points: they count as zero, so a velocity is
   only as good as the estimates.
