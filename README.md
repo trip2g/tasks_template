@@ -190,7 +190,8 @@ Obsidian updates the links.
   gets a colour from its name.
 - **A click on a chip**, or the tag list in the header, shows only the cards
   with that tag and writes `?tag=<name>` into the address. The tag note's
-  text shows above the columns, with Open to edit it.
+  text shows above the columns; the pencil beside it edits that text in
+  place, so the meaning of a tag is written where it is used.
 - **The edit window** lists every tag as a checkbox; «New tag» adds one, and
   saving creates its note beside the other tag notes.
 

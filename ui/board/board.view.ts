@@ -278,6 +278,7 @@ namespace $.$$ {
 		}
 
 		override tag_clear() {
+			this.tag_draft(null)
 			this.tag_filter('')
 			return null
 		}
@@ -286,16 +287,68 @@ namespace $.$$ {
 			return this.tag_about_label().replace('{tag}', this.tag_filter())
 		}
 
-		override tag_about_uri() {
-			const tag = this.tag_map().get(this.tag_filter())
-			return tag ? $trip2gtasks_env_url(tag.permalink) : ''
-		}
-
 		@$mol_mem
 		override tag_about_html() {
 			const tag = this.tag_map().get(this.tag_filter())
 			if (!tag) return ''
-			return $trip2gtasks_board_note({ input: { path: tag.permalink, referer: '' } }, { revalidate: false }).note?.html ?? ''
+			return $trip2gtasks_board_note({ input: { path: tag.permalink, referer: '' } }).note?.html ?? ''
+		}
+
+		@$mol_mem
+		tag_draft(next?: { path: string, hash: string, head: string, text: string } | null) {
+			return next ?? null
+		}
+
+		override tag_about_sub() {
+			const draft = this.tag_draft()
+			if (draft) return [this.Tag_about_head(), this.Tag_about_text(), this.Tag_about_actions()]
+			return [this.Tag_about_head(), this.tag_about_html().trim() ? this.Tag_about_note() : this.Tag_about_empty()]
+		}
+
+		override tag_edit_start() {
+			const tag = this.tag_map().get(this.tag_filter())
+			if (!tag) return null
+			$mol_wire_async(this).tag_edit_open(tag.path)
+			return null
+		}
+
+		tag_edit_open(path: string) {
+			const note = $trip2gtasks_board_read({ paths: [path] }, { revalidate: false }).notePaths[0]
+			if (!note) return
+			const { head, body } = $trip2gtasks_frontmatter_split(note.content)
+			this.tag_draft({ path, hash: note.latestContentHash, head, text: body.replace(/^\r?\n+/, '') })
+			this.Tag_about_text().focused(true)
+		}
+
+		override tag_draft_text(next?: string) {
+			const draft = this.tag_draft()
+			if (next !== undefined && draft) this.tag_draft({ ...draft, text: next })
+			return this.tag_draft()?.text ?? ''
+		}
+
+		override tag_edit_cancel() {
+			this.tag_draft(null)
+			return null
+		}
+
+		override tag_edit_save() {
+			$mol_wire_async(this).tag_edit_commit()
+			return null
+		}
+
+		tag_edit_commit() {
+			const draft = this.tag_draft()
+			if (!draft) return
+			const text = draft.text.endsWith('\n') || !draft.text ? draft.text : draft.text + '\n'
+			try {
+				const upsert = { path: draft.path, content: draft.head + text, expectedHash: draft.hash }
+				this.apply(draft.path, { upsert })
+				this.tag_draft(null)
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
 		}
 
 		tag_key_of(key: string) {

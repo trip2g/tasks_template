@@ -57,20 +57,34 @@ $trip2gtasks_board $mol_book2
 		title <= metric_title* \
 		tone <= metric_tone* \neutral
 	Tag_about $mol_view
+		sub <= tag_about_sub /
+	Tag_about_head $mol_view
 		sub /
-			<= Tag_about_head $mol_view
-				sub /
-					<= Tag_about_title $mol_view
-						sub / <= tag_about_title \
-					<= Tag_about_open $mol_link
-						uri <= tag_about_uri \
-						target \_top
-						sub / <= task_open_title
-					<= Tag_about_clear $mol_button_minor
-						click? <=> tag_clear? null
-						sub / <= tag_clear_title @ \All tags
-			<= Tag_about_note $trip2gtasks_note
-				html <= tag_about_html \
+			<= Tag_about_title $mol_view
+				sub / <= tag_about_title \
+			<= Tag_about_edit $mol_button_minor
+				enabled <= editable
+				hint <= tag_edit_hint @ \Write what this tag means
+				click? <=> tag_edit_start? null
+				sub / <= Tag_about_edit_icon $mol_icon_pencil
+			<= Tag_about_clear $mol_button_minor
+				click? <=> tag_clear? null
+				sub / <= tag_clear_title @ \All tags
+	Tag_about_note $trip2gtasks_note
+		html <= tag_about_html \
+	Tag_about_empty $mol_paragraph
+		title <= tag_about_empty @ \No description yet: the pencil writes what this tag means.
+	Tag_about_text $mol_textarea
+		hint <= tag_text_hint @ \What the tag means and when to use it
+		value? <=> tag_draft_text? \
+	Tag_about_actions $mol_view
+		sub /
+			<= Tag_about_cancel $mol_button_minor
+				click? <=> tag_edit_cancel? null
+				sub / <= cancel_title
+			<= Tag_about_save $mol_button_major
+				click? <=> tag_edit_save? null
+				sub / <= save_title
 	Signin $mol_paragraph
 		title @ \Sign in to move cards: the sign-in button is in the top right corner.
 	Cancelled $mol_paragraph

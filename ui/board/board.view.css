@@ -844,8 +844,14 @@
 	flex: 1 1 auto;
 }
 
-[trip2gtasks_board_tag_about_note] {
+[trip2gtasks_board_tag_about_note],
+[trip2gtasks_board_tag_about_empty] {
 	color: var(--airkit_shade);
+}
+
+[trip2gtasks_board_tag_about_actions] {
+	justify-content: flex-end;
+	gap: var(--mol_gap_block);
 }
 
 [trip2gtasks_board_editor_tag_checks] {

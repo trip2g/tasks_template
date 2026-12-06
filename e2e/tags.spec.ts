@@ -33,6 +33,20 @@ test.describe('tags', () => {
 		await expect(card(page, 'Collect testimonials')).toHaveCount(1)
 	})
 
+	test('the pencil beside a tag writes what it means into the tag note', async ({ page }) => {
+		await open(page, '/boards/website?tag=Bug')
+		await board(page).locator('[trip2gtasks_board_tag_about_edit]').click()
+		const text = board(page).locator('[trip2gtasks_board_tag_about_text] textarea')
+		await text.fill('A defect a customer can hit. Fix it before new work.')
+		await board(page).locator('[trip2gtasks_board_tag_about_save]').click()
+		await expect(board(page).locator('[trip2gtasks_board_tag_about_note]')).toContainText('A defect a customer can hit', { timeout: 15000 })
+	})
+
+	test('the overdue board filters by tag too', async ({ page }) => {
+		await open(page, '/boards/overdue?tag=Bug')
+		await expect(card(page, 'Fix the contact form on mobile')).toHaveCount(1)
+	})
+
 	test('a link with ?tag= opens the board filtered', async ({ page }) => {
 		await open(page, '/boards/website?tag=Bug')
 		await expect(board(page).locator('[trip2gtasks_board_card]')).toHaveCount(1)

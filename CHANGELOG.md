@@ -6,7 +6,8 @@
   in `task_tags/`), an optional `color` and a text saying what it means. A
   task links them in `task_tags: ["[[Design]]"]`. Cards show them as chips;
   a click on a chip or the tag list in the header filters the board, puts
-  `?tag=` in the address and shows the tag's text above the columns. The
+  `?tag=` in the address and shows the tag's text above the columns, with a
+  pencil that edits it in place. The
   edit window has a checkbox per tag and «New tag», which creates the note.
   The agent skill tags tasks and creates tag notes with a description
   (`tasks.py tag`, `tasks.py tags`); the task validator warns about a
