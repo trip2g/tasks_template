@@ -5,7 +5,7 @@ $trip2gtasks_board $mol_book2
 	pages <= board_pages /
 	Board_page $mol_page
 		title <= board_title \
-		tools /
+		tools <= board_tools /
 			<= Velocity $mol_pick
 				hint <= velocity_hint @ \Points done per iteration
 				trigger_content / <= velocity_title \
@@ -69,7 +69,7 @@ $trip2gtasks_board $mol_book2
 	Column_head* $mol_view
 		attr *
 			trip2gtasks_board_accent <= column_accent* \0
-		sub /
+		sub <= column_head_sub* /
 			<= Column_title* $mol_view
 				sub / <= column_title* \
 			<= Column_points* $mol_view

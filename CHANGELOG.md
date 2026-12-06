@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A board can switch points off: `points: false` or `points: null` hides the
+  bars on its cards, the sums in its column heads and the velocity in its
+  header. The board validator accepts both, and the agent skill refuses
+  points for a task whose every board has them off.
+
 ## 0.3.0
 
 - Points, as in Pivotal Tracker. A task carries `points`; a board lists the

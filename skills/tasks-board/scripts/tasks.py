@@ -131,6 +131,16 @@ def points_allowed(boards):
     return sorted({p for given in lists for p in given}) if lists else DEFAULT_POINTS
 
 
+def points_off(boards):
+    return bool(boards) and all('points' in b and b['points'] in (None, False) for b in boards)
+
+
+def points_for(value, boards):
+    if points_off(boards):
+        raise SystemExit('estimates are off on the boards of this task (points: false), so it takes no points')
+    return points_text(value, points_allowed(boards))
+
+
 def points_text(value, allowed):
     try:
         number = float(value)
@@ -166,7 +176,7 @@ def cmd_new(args):
         raise SystemExit(f'{note.relative_to(args.vault)} already exists')
     if args.due and not DATE.match(args.due):
         raise SystemExit('--due takes YYYY-MM-DD; leave it out when nobody named a date')
-    points = points_text(args.points, points_allowed(boards_of(args.vault, {'type': 'task', 'project': args.project}))) if args.points else None
+    points = points_for(args.points, boards_of(args.vault, {'type': 'task', 'project': args.project})) if args.points else None
     lines = [
         '---',
         'title: ' + json.dumps(args.title, ensure_ascii=False),
@@ -217,7 +227,7 @@ def cmd_points(args):
     if args.points == 'none':
         content = unset_field(content, 'points')
     else:
-        content = set_field(content, 'points', points_text(args.points, points_allowed(boards_of(args.vault, meta))), number=True)
+        content = set_field(content, 'points', points_for(args.points, boards_of(args.vault, meta)), number=True)
     note.write_text(content)
     sync(args)
     print(f'{args.path}: points {text(meta.get("points")) or "?"} -> {"?" if args.points == "none" else args.points}')

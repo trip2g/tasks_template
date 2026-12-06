@@ -29,7 +29,7 @@ local isCount(v) = std.isNumber(v) && v >= 1 && std.floor(v) == v;
   then [{level: 'error', msg: 'tasks_filter must be a map: field → value or list of values'}]
   else []
 ) + (
-  if points == null then []
+  if points == null || points == false then []
   else if !std.isArray(points) || std.length(points) == 0 || !std.all([std.isNumber(p) && p >= 0 for p in points])
   then [{level: 'error', msg: 'points must be a list of non-negative numbers, e.g. points: [0, 1, 2, 3, 5, 8]'}]
   else if !std.all([points[i - 1] < points[i] for i in std.range(1, std.length(points) - 1)])

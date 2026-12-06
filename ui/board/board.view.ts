@@ -467,15 +467,27 @@ namespace $.$$ {
 			return null
 		}
 
+		points_enabled() {
+			return $trip2gtasks_board_points_enabled(this.meta())
+		}
+
+		override board_tools() {
+			return [...this.points_enabled() ? [this.Velocity()] : [], this.Owner(), this.Search()]
+		}
+
+		override column_head_sub(key: string) {
+			return [this.Column_title(key), ...this.points_enabled() ? [this.Column_points(key)] : [], this.Column_count(key)]
+		}
+
 		override card_head_sub(path: string) {
-			return [this.Card_title(path), this.Points_mark(path)]
+			return [this.Card_title(path), ...this.points_enabled() ? [this.Points_mark(path)] : []]
 		}
 
 		override card_main_sub(path: string) {
 			return [
 				this.Card_head(path),
 				this.Card_marks(path),
-				...this.points_picking() === path ? [this.Points_picker(path)] : [],
+				...this.points_enabled() && this.points_picking() === path ? [this.Points_picker(path)] : [],
 			]
 		}
 

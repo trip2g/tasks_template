@@ -15,6 +15,11 @@ it: the size of the work compared with other tasks, not hours.
   `done` date. Unestimated finished tasks count as zero; the board says how
   many there were.
 
+A board with `points: false` (or `points: null`) does not estimate: its
+cards show no bars, its columns no sums, its header no velocity. When every
+board a task stands on says so, propose no points and write none;
+`tasks.py` refuses them there.
+
 ## Estimating a task
 
 1. When you create a task, propose points with a reason in one line, in the
