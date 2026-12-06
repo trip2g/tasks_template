@@ -19,7 +19,7 @@
 	"$trip2gtasks_board_swipe_label": "Листайте вбок: колонок всего {count}.",
 	"$trip2gtasks_board_active_label": "Активные",
 	"$trip2gtasks_board_overdue_metric_label": "Просрочено",
-	"$trip2gtasks_board_blocked_metric_label": "Блокеры",
+	"$trip2gtasks_board_blocked_metric_label": "С блокером",
 	"$trip2gtasks_board_owner_hint": "Показать только задачи этого человека",
 	"$trip2gtasks_board_done_hint": "Готово",
 	"$trip2gtasks_board_edit_hint": "Изменить задачу",
