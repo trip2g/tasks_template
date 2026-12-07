@@ -48,6 +48,14 @@ namespace $ {
 		return { set, unset }
 	}
 
+	export function $trip2gtasks_board_names_typed(text: string) {
+		return text.split(',').map(name => name.trim()).filter(Boolean)
+	}
+
+	export function $trip2gtasks_board_names_add(known: string[], typed: string[]) {
+		return [...new Set([...known, ...typed])]
+	}
+
 	export function $trip2gtasks_board_tag_name_ok(name: string) {
 		return name.trim() !== '' && !/[\/\\\[\]|#^]/.test(name)
 	}

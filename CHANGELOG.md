@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- The edit window's Cancel and Save lie over the form. Before, a focused
+  or hovered Description field under them took the click, so Save did
+  nothing until the form was scrolled to its end.
+- A tag or a person typed into «New tag» or «Another person» is saved by
+  Save; before, only Enter added it and Save dropped the typed text
+  without a word. Several names go in at once, separated by commas.
+- A message of the edit window (an empty title, a tag name that cannot be
+  a note, a refused save) is shown beside Cancel and Save; it sat at the
+  end of the form, out of view on a long one.
+- Escape closes the task window opened by a click on a card; the focus
+  stayed on the card behind it, so the key went nowhere.
+
 ## 0.4.0
 
 - `tasks.py list` pulls and prints the tasks as they are now; the skill reads
