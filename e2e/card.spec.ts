@@ -204,6 +204,77 @@ test.describe('the edit-card modal', () => {
 		expect(content).toContain('Zoe')
 	})
 
+	test('Save takes the click while the focused description lies under it', async ({ page }) => {
+		await open(page)
+		await openEditor(page, 'Connect the payments provider')
+
+		await editor(page).locator('[trip2gtasks_board_editor_description] [mol_textarea_edit]').click()
+		await page.keyboard.press('Control+End')
+		await page.keyboard.type('Sandbox keys first.\n\n\n\n\n\n\n\nThen the live ones.')
+
+		const hit = await editor(page).locator('[trip2gtasks_board_editor_sheet]').evaluate(sheet => {
+			const description = sheet.querySelector('[trip2gtasks_board_editor_description]')!
+			const actions = sheet.querySelector('[trip2gtasks_board_editor_actions]')!
+			const save = sheet.querySelector('[trip2gtasks_board_editor_save]')!
+			sheet.scrollTop += description.getBoundingClientRect().top - actions.getBoundingClientRect().top + 40
+			const area = description.getBoundingClientRect()
+			const button = save.getBoundingClientRect()
+			const middle = button.top + button.height / 2
+			const top = document.elementFromPoint(button.left + button.width / 2, middle)
+			return { focused: description.contains(document.activeElement), under: area.top < middle && area.bottom > middle, save: save.contains(top) }
+		})
+		expect(hit).toEqual({ focused: true, under: true, save: true })
+
+		await editor(page).locator('[trip2gtasks_board_editor_save]').click()
+		await expect(editor(page)).toHaveCount(0)
+		await expect.poll(async () => (await note(page, 'Connect the payments provider')).includes('Sandbox keys first.')).toBe(true)
+	})
+
+	test('tags and a person typed without Enter are saved by Save, one per comma', async ({ page }) => {
+		const cardTitle = 'Connect the payments provider'
+		await open(page)
+		await openEditor(page, cardTitle)
+
+		await editor(page).locator('[trip2gtasks_board_editor_tag_check]').filter({ hasText: 'Design' }).click()
+		await editor(page).locator('[trip2gtasks_board_editor_tag_new]').pressSequentially('urgent, client')
+		await editor(page).locator('[trip2gtasks_board_editor_owner_new]').pressSequentially('Zoe')
+		await editor(page).locator('[trip2gtasks_board_editor_save]').click()
+		await expect(editor(page)).toHaveCount(0)
+
+		await expect.poll(async () => (await note(page, cardTitle)).includes('[[client]]')).toBe(true)
+		const content = await note(page, cardTitle)
+		expect(content).toContain('[[Design]]')
+		expect(content).toContain('[[urgent]]')
+		expect(content).not.toContain('urgent, client')
+		expect(content).toContain('Zoe')
+
+		await reload(page)
+		await expect(card(page, cardTitle).locator('[trip2gtasks_board_tag_mark]')).toHaveText(['Design', 'urgent', 'client'])
+	})
+
+	test('a tag name that cannot be a note keeps the window open and says why', async ({ page }) => {
+		await open(page)
+		await openEditor(page, 'Connect the payments provider')
+
+		await editor(page).locator('[trip2gtasks_board_editor_tag_new]').pressSequentially('a/b')
+		await editor(page).locator('[trip2gtasks_board_editor_save]').click()
+
+		await expect(editor(page).locator('[trip2gtasks_board_editor_error]')).toContainText('A tag name cannot hold')
+		await expect(editor(page).locator('[trip2gtasks_board_editor_error]')).toBeInViewport()
+		expect(await note(page, 'Connect the payments provider')).not.toContain('a/b')
+	})
+
+	test('Escape closes the task window opened by a click on the card', async ({ page }) => {
+		await open(page)
+
+		await card(page, 'Connect the payments provider').locator('[trip2gtasks_board_card_title]').click()
+		await expect(board(page).locator('[trip2gtasks_board_task]')).toBeVisible()
+		await expect(board(page).locator('[trip2gtasks_board_task_sheet]')).toBeFocused()
+		await page.keyboard.press('Escape')
+
+		await expect(board(page).locator('[trip2gtasks_board_task]')).toHaveCount(0)
+	})
+
 	test('the edit button of the card also exists in the open task page', async ({ page }) => {
 		await open(page)
 

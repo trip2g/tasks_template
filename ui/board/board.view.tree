@@ -344,10 +344,10 @@ $trip2gtasks_board $mol_book2
 								title <= description_label @ \Description
 								content / <= Editor_description $mol_textarea
 									value? <=> editor_description? \
-					<= Editor_error $mol_paragraph
-						title <= editor_error \
 					<= Editor_actions $mol_view
 						sub /
+							<= Editor_error $mol_paragraph
+								title <= editor_error \
 							<= Editor_cancel $mol_button_minor
 								click? <=> editor_close? null
 								sub / <= cancel_title @ \Cancel
@@ -375,7 +375,7 @@ $trip2gtasks_board $mol_book2
 	blocked_metric_label @ \Has a blocker
 	all_tags_label @ \All tags
 	tag_about_label @ \Tag: {tag}
-	tag_name_bad_label @ \A tag name cannot hold / \\ [ ] | # ^
+	tag_name_bad_label @ \A tag name cannot hold / \ [ ] | # ^
 	everyone_label @ \Everyone
 	no_owner_label @ \No owner
 	overdue_label @ \Overdue: {due}

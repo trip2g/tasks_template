@@ -805,6 +805,7 @@ namespace $.$$ {
 			const inner = (event?.target as Element | null)?.closest('[trip2gtasks_board_card_check],[trip2gtasks_board_card_edit],[trip2gtasks_board_points_mark],[trip2gtasks_board_points_picker]')
 			if (inner) return null
 			this.task_opened(path)
+			new this.$.$mol_after_frame(() => (this.Task_sheet().dom_node() as HTMLElement).focus())
 			return null
 		}
 
@@ -1232,10 +1233,9 @@ namespace $.$$ {
 
 		override editor_owner_add() {
 			const draft = this.editor_draft()
-			const name = draft?.owner_new.trim()
-			if (!draft || !name) return null
+			if (!draft) return null
 
-			const owners = draft.after.owners.includes(name) ? draft.after.owners : [...draft.after.owners, name]
+			const owners = $trip2gtasks_board_names_add(draft.after.owners, $trip2gtasks_board_names_typed(draft.owner_new))
 			this.editor_patch({ after: { ...draft.after, owners }, owner_new: '', error: '' })
 			return null
 		}
@@ -1274,17 +1274,23 @@ namespace $.$$ {
 		}
 
 		override editor_tag_add() {
+			this.editor_tag_take()
+			return null
+		}
+
+		editor_tag_take() {
 			const draft = this.editor_draft()
-			const name = draft?.tag_new.trim()
-			if (!draft || !name) return null
-			if (!$trip2gtasks_board_tag_name_ok(name)) {
+			if (!draft) return false
+
+			const names = $trip2gtasks_board_names_typed(draft.tag_new)
+			if (!names.every($trip2gtasks_board_tag_name_ok)) {
 				this.editor_patch({ error: this.tag_name_bad_label() })
-				return null
+				return false
 			}
 
-			const tags = draft.after.tags.includes(name) ? draft.after.tags : [...draft.after.tags, name]
+			const tags = $trip2gtasks_board_names_add(draft.after.tags, names)
 			this.editor_patch({ after: { ...draft.after, tags }, tag_new: '', error: '' })
-			return null
+			return true
 		}
 
 		@$mol_mem
@@ -1355,7 +1361,9 @@ namespace $.$$ {
 		}
 
 		override editor_save() {
-			if (this.editor_can_save()) $mol_wire_async(this).editor_commit()
+			if (!this.editor_can_save()) return null
+			this.editor_owner_add()
+			if (this.editor_tag_take()) $mol_wire_async(this).editor_commit()
 			return null
 		}
 

@@ -399,13 +399,20 @@
 }
 
 [trip2gtasks_board_editor_error] {
+	flex: 1 1 100%;
 	color: var(--airkit_bad);
 }
 
+[trip2gtasks_board_editor_error]:empty {
+	display: none;
+}
+
 [trip2gtasks_board_editor_actions] {
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: var(--mol_gap_block);
 	position: sticky;
+	z-index: var(--mol_layer_float);
 	bottom: -1.25rem;
 	padding: var(--mol_gap_block) 0 1.25rem;
 	margin-bottom: -1.25rem;
