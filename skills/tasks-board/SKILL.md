@@ -1,7 +1,7 @@
 ---
 name: tasks-board
 description: "Tasks, board, kanban, status, PM: one note per task, boards as views."
-version: 0.3.1
+version: 0.4.0
 ---
 
 # Tasks and boards

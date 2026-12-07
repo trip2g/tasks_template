@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - `tasks.py list` pulls and prints the tasks as they are now; the skill reads
   every status and report through it in the same turn, so a card moved on the
