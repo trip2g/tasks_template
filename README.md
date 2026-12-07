@@ -303,6 +303,20 @@ an `iteration_days` or `velocity_iterations` that is not a whole number of
 The messages show in the sync output, in the admin dashboard and in
 `trip2g lint`. An empty list switches its check off.
 
+## Sharing task fields
+
+A note read over MCP returns the note's text, not its frontmatter.
+`patches/tasks_share.md` sets `share_frontmatter: ['*']` on every task, so
+a reader that asks for the frontmatter (`note_html` or
+`federated_note_html` with `frontmatter: true`) gets the task's `status`,
+`owner`, `due` and the rest next to its text. That lets a federated
+reader, for example a client's own AI assistant connected to the team's
+base, see where a task stands instead of guessing from its body. It reads
+only the tasks it may already read. `*` also shares any key added to a
+task later; a team that wants less replaces `*` in the patch with a key
+list, such as `['status', 'owner', 'due']`. Needs a trip2g release with
+`share_frontmatter`; an older one ignores the patch's key.
+
 ## Editing rights
 
 Only a signed-in admin can move cards. Everyone else sees the board read-only
