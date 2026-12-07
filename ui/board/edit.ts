@@ -4,6 +4,7 @@ namespace $ {
 		title: string
 		status: string
 		owners: string[]
+		tags: string[]
 		due: string
 		blocked: string
 		priority: string
@@ -30,6 +31,10 @@ namespace $ {
 			put('owner', after.owners.length === 1 ? after.owners[0] : after.owners, after.owners.length === 0)
 		}
 
+		if (after.tags.join('\n') !== before.tags.join('\n')) {
+			put('task_tags', after.tags.map(tag => `[[${tag}]]`), after.tags.length === 0)
+		}
+
 		if (after.due.trim() !== before.due) put('due', after.due.trim(), !after.due.trim())
 		if (after.blocked.trim() !== before.blocked) put('blocked', after.blocked.trim(), !after.blocked.trim())
 		if (after.priority.trim() !== before.priority) put('priority', after.priority.trim(), !after.priority.trim())
@@ -41,6 +46,25 @@ namespace $ {
 		}
 
 		return { set, unset }
+	}
+
+	export function $trip2gtasks_board_tag_name_ok(name: string) {
+		return name.trim() !== '' && !/[\/\\\[\]|#^]/.test(name)
+	}
+
+	export function $trip2gtasks_board_tag_hue(name: string, color: string, buckets: number) {
+		const named: Record<string, number> = { blue: 0, teal: 1, green: 1, yellow: 2, orange: 2, brown: 2, red: 3, purple: 4, violet: 4, cyan: 5, pink: 6, gray: 7, grey: 7, olive: 7 }
+		const key = color.trim().toLowerCase()
+		return key in named ? named[key] % buckets : $trip2gtasks_board_owner_hue(name, buckets)
+	}
+
+	export function $trip2gtasks_board_tag_folder(paths: string[]) {
+		const first = paths.find(path => path.includes('/'))
+		return first ? first.slice(0, first.lastIndexOf('/')) : 'task_tags'
+	}
+
+	export function $trip2gtasks_board_tag_note(folder: string, name: string) {
+		return { path: `${folder}/${name.trim()}.md`, content: '---\ntype: task-tag\n---\n' }
 	}
 
 	export function $trip2gtasks_board_edit_empty(change: $trip2gtasks_board_meta_change) {

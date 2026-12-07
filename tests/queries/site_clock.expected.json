@@ -7,6 +7,26 @@
       "Done"
    ],
    "done_column": "Done",
+   "tags": [
+      {
+         "color": "red",
+         "name": "Bug",
+         "path": "task_tags/Bug.md",
+         "permalink": "/task_tags/bug"
+      },
+      {
+         "color": "blue",
+         "name": "Content",
+         "path": "task_tags/Content.md",
+         "permalink": "/task_tags/content"
+      },
+      {
+         "color": "purple",
+         "name": "Design",
+         "path": "task_tags/Design.md",
+         "permalink": "/task_tags/design"
+      }
+   ],
    "tasks": [
       {
          "blocked": "",
@@ -28,6 +48,9 @@
          "priority": "",
          "project": "Website",
          "status": "Done",
+         "tags": [
+            "Design"
+         ],
          "title": "Choose a font pair"
       },
       {
@@ -50,6 +73,7 @@
          "priority": "",
          "project": "Website",
          "status": "Inbox",
+         "tags": [ ],
          "title": "Collect testimonials"
       },
       {
@@ -72,6 +96,10 @@
          "priority": "",
          "project": "Website",
          "status": "In progress",
+         "tags": [
+            "Content",
+            "Design"
+         ],
          "title": "Draft the pricing page"
       },
       {
@@ -94,6 +122,9 @@
          "priority": "",
          "project": "Website",
          "status": "Planned",
+         "tags": [
+            "Bug"
+         ],
          "title": "Fix the contact form on mobile"
       },
       {
@@ -116,6 +147,7 @@
          "priority": "",
          "project": "Website",
          "status": "Planned",
+         "tags": [ ],
          "title": "Move the blog to the new domain"
       },
       {
@@ -138,6 +170,7 @@
          "priority": "",
          "project": "Website",
          "status": "Done",
+         "tags": [ ],
          "title": "Publish the accessibility statement"
       },
       {
@@ -160,6 +193,9 @@
          "priority": "",
          "project": "Website",
          "status": "Blocked",
+         "tags": [
+            "Design"
+         ],
          "title": "Replace the hero photo"
       }
    ],

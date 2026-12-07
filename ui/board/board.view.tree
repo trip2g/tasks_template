@@ -21,6 +21,10 @@ $trip2gtasks_board $mol_book2
 							title <= velocity_summary \
 						<= Velocity_unestimated $mol_paragraph
 							title <= velocity_unestimated \
+			<= Tag $mol_select
+				hint @ \Tag
+				value? <=> tag_filter? \
+				dictionary <= tag_options *
 			<= Owner $mol_select
 				hint @ \Owner
 				value? <=> owner_filter? \
@@ -52,6 +56,35 @@ $trip2gtasks_board $mol_book2
 	Metric* $airkit_pill
 		title <= metric_title* \
 		tone <= metric_tone* \neutral
+	Tag_about $mol_view
+		sub <= tag_about_sub /
+	Tag_about_head $mol_view
+		sub /
+			<= Tag_about_title $mol_view
+				sub / <= tag_about_title \
+			<= Tag_about_edit $mol_button_minor
+				enabled <= editable
+				hint <= tag_edit_hint @ \Write what this tag means
+				click? <=> tag_edit_start? null
+				sub / <= Tag_about_edit_icon $mol_icon_pencil
+			<= Tag_about_clear $mol_button_minor
+				click? <=> tag_clear? null
+				sub / <= tag_clear_title @ \All tags
+	Tag_about_note $trip2gtasks_note
+		html <= tag_about_html \
+	Tag_about_empty $mol_paragraph
+		title <= tag_about_empty @ \No description yet: the pencil writes what this tag means.
+	Tag_about_text $mol_textarea
+		hint <= tag_text_hint @ \What the tag means and when to use it
+		value? <=> tag_draft_text? \
+	Tag_about_actions $mol_view
+		sub /
+			<= Tag_about_cancel $mol_button_minor
+				click? <=> tag_edit_cancel? null
+				sub / <= cancel_title
+			<= Tag_about_save $mol_button_major
+				click? <=> tag_edit_save? null
+				sub / <= save_title
 	Signin $mol_paragraph
 		title @ \Sign in to move cards: the sign-in button is in the top right corner.
 	Cancelled $mol_paragraph
@@ -168,6 +201,15 @@ $trip2gtasks_board $mol_book2
 			title <= owner_hint @ \Show only this person's tasks
 		event *
 			click? <=> owner_pick*? null
+	Tag_mark* $airkit_pill
+		title <= tag_mark_title* \
+		tone \neutral
+		attr *
+			^
+			trip2gtasks_board_hue <= tag_mark_hue* \0
+			title <= tag_hint @ \Show only the cards with this tag
+		event *
+			click? <=> tag_pick*? null
 	Priority_mark* $airkit_pill
 		title <= card_priority_title* \
 		tone <= card_priority_tone* \neutral
@@ -265,6 +307,15 @@ $trip2gtasks_board $mol_book2
 										hint <= owner_new_hint @ \Another person
 										value? <=> editor_owner_new? \
 										submit? <=> editor_owner_add? null
+							<= Editor_tag_field $mol_labeler
+								title <= tags_label @ \Tags
+								content /
+									<= Editor_tag_checks $mol_view
+										sub <= editor_tag_views /
+									<= Editor_tag_new $mol_string
+										hint <= tag_new_hint @ \New tag
+										value? <=> editor_tag_new? \
+										submit? <=> editor_tag_add? null
 							<= Editor_due_field $mol_labeler
 								title <= due_label @ \Due
 								content / <= Editor_due $mol_string
@@ -295,6 +346,9 @@ $trip2gtasks_board $mol_book2
 								enabled <= editor_can_save true
 								click? <=> editor_save? null
 								sub / <= save_title @ \Save
+	Editor_tag_check* $mol_check_box
+		title <= editor_tag_name* \
+		checked? <=> editor_tag_on*? false
 	Editor_owner_check* $mol_check_box
 		title <= editor_owner_name* \
 		checked? <=> editor_owner_on*? false
@@ -310,6 +364,9 @@ $trip2gtasks_board $mol_book2
 	active_label @ \Active
 	overdue_metric_label @ \Overdue
 	blocked_metric_label @ \Blocked
+	all_tags_label @ \All tags
+	tag_about_label @ \Tag: {tag}
+	tag_name_bad_label @ \A tag name cannot hold / \\ [ ] | # ^
 	everyone_label @ \Everyone
 	no_owner_label @ \No owner
 	overdue_label @ \Overdue: {due}

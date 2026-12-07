@@ -54,5 +54,16 @@
 	"$trip2gtasks_board_velocity_days_label": "Очки, сделанные за итерацию в {days} дн.",
 	"$trip2gtasks_board_velocity_summary_label": "Velocity {points}: среднее за последние {count} закрытые итерации.",
 	"$trip2gtasks_board_velocity_unestimated_label": "Сделано без оценки: {count}",
-	"$trip2gtasks_board_velocity_bar_label": "С {start}: {points} pts"
+	"$trip2gtasks_board_velocity_bar_label": "С {start}: {points} pts",
+	"$trip2gtasks_board_Tag_hint": "Тег",
+	"$trip2gtasks_board_tag_clear_title": "Все теги",
+	"$trip2gtasks_board_tag_hint": "Показать только карточки с этим тегом",
+	"$trip2gtasks_board_tags_label": "Теги",
+	"$trip2gtasks_board_tag_new_hint": "Новый тег",
+	"$trip2gtasks_board_all_tags_label": "Все теги",
+	"$trip2gtasks_board_tag_about_label": "Тег: {tag}",
+	"$trip2gtasks_board_tag_name_bad_label": "В имени тега нельзя / \\ [ ] | # ^",
+	"$trip2gtasks_board_tag_edit_hint": "Написать, что значит этот тег",
+	"$trip2gtasks_board_tag_about_empty": "Описания пока нет: карандаш – написать, что значит этот тег.",
+	"$trip2gtasks_board_tag_text_hint": "Что значит тег и когда его ставить"
 }

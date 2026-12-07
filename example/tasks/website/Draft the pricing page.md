@@ -8,6 +8,7 @@ owner: "Maya"
 due: 2026-11-28
 disposition: active
 free: true
+task_tags: ["[[Content]]", "[[Design]]"]
 ---
 # Draft the pricing page
 

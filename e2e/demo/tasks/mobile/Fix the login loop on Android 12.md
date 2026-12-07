@@ -9,6 +9,7 @@ owner: "Marcus"
 due: 2027-01-20
 disposition: active
 free: true
+task_tags: ["[[Bug]]"]
 ---
 # Fix the login loop on Android 12
 

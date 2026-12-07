@@ -233,6 +233,72 @@ def cmd_points(args):
     print(f'{args.path}: points {text(meta.get("points")) or "?"} -> {"?" if args.points == "none" else args.points}')
 
 
+def link_name(value):
+    raw = text(value).strip()
+    if raw.startswith('[[') and raw.endswith(']]'):
+        raw = raw[2:-2]
+    target = raw.split('|')[0].split('#')[0]
+    name = target.rsplit('/', 1)[-1]
+    return name[:-3] if name.endswith('.md') else name
+
+
+def tags_of(meta):
+    given = meta.get('task_tags')
+    values = given if isinstance(given, list) else [given] if given else []
+    return [name for name in (link_name(v) for v in values) if name]
+
+
+def tag_notes(vault):
+    return {rel.rsplit('/', 1)[-1][:-3]: rel for rel, _, meta in vault_notes(vault) if text(meta.get('type')) == 'task-tag'}
+
+
+def tag_name_ok(name):
+    return bool(name.strip()) and not re.search(r'[/\\\[\]|#^]', name)
+
+
+def cmd_tag(args):
+    sync(args)
+    note = args.vault / args.path
+    content = note.read_text()
+    names = tags_of(meta_of(content))
+    known = tag_notes(args.vault)
+    created = []
+    for name in args.tags:
+        name = name.strip()
+        if args.remove:
+            names = [n for n in names if n != name]
+            continue
+        if not tag_name_ok(name):
+            raise SystemExit(f'a tag name cannot hold / \\ [ ] | # ^: {name}')
+        if name not in known:
+            folder = next(iter(sorted(known.values())), 'task_tags/x.md').rsplit('/', 1)[0]
+            tag_note = args.vault / folder / (name + '.md')
+            tag_note.parent.mkdir(parents=True, exist_ok=True)
+            tag_note.write_text('---\ntype: task-tag\n---\n' + (args.describe + '\n' if args.describe else ''))
+            known[name] = tag_note.relative_to(args.vault).as_posix()
+            created.append(known[name])
+        if name not in names:
+            names.append(name)
+    if names:
+        content = set_field(content, 'task_tags', json.dumps(['[[' + n + ']]' for n in names], ensure_ascii=False), number=True)
+    else:
+        content = unset_field(content, 'task_tags')
+    note.write_text(content)
+    sync(args)
+    for path in created:
+        print(f'{path}: a new tag; say what it means in its text')
+    print(f'{args.path}: tags {", ".join(names) or "none"}')
+
+
+def cmd_tags(args):
+    sync(args)
+    for name, rel in sorted(tag_notes(args.vault).items()):
+        body = (args.vault / rel).read_text()
+        end = block_end(body)
+        lines = [line.strip() for line in body[end:].splitlines() if line.strip() and not line.startswith('#')] if end >= 0 else []
+        print(f'- {name} ({rel}): {lines[0] if lines else "no description yet"}')
+
+
 def cmd_board(args):
     sync(args)
     note = args.vault / 'boards' / (safe_name(args.project) + '.md')
@@ -361,6 +427,16 @@ def main():
     estimate.add_argument('path', help='vault path, e.g. tasks/Website/Fix the form.md')
     estimate.add_argument('points', help='one of the board\'s points, or none to remove them')
     estimate.set_defaults(run=cmd_points)
+
+    tag = sub.add_parser('tag', help='add or remove tags of a task note; a new tag gets its own note')
+    tag.add_argument('path', help='vault path, e.g. tasks/Website/Fix the form.md')
+    tag.add_argument('tags', nargs='+', help='tag names, e.g. Design')
+    tag.add_argument('--remove', action='store_true', help='remove these tags instead')
+    tag.add_argument('--describe', help='the text of a tag note this command creates: what the tag means')
+    tag.set_defaults(run=cmd_tag)
+
+    tags = sub.add_parser('tags', help='list the tags with what each one means')
+    tags.set_defaults(run=cmd_tags)
 
     board = sub.add_parser('board', help='create a board for a project')
     board.add_argument('--project', required=True)
