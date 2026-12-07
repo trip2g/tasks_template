@@ -1,7 +1,7 @@
 ---
 name: tasks-board
 description: "Tasks, board, kanban, status, PM: one note per task, boards as views."
-version: 0.3.0
+version: 0.3.1
 ---
 
 # Tasks and boards
@@ -11,6 +11,13 @@ who does what, what is late, or wants a board for a project or a person.
 
 A task is a note. A board shows task notes that a note query picks. One task
 can be on many boards; its status lives in the task note only.
+
+**A status, a list or a report is read in the same turn, with
+`python3 scripts/tasks.py list`.** People move cards on the website, and the
+local copy of the knowledge base learns of it only at the next pull, which
+`list` makes first. Never answer from what was read earlier in the
+conversation, from `read_file` or a search of `tasks/`, or from your own
+script over the files: each of those can be minutes or hours old.
 
 | Question | File |
 |---|---|
@@ -24,7 +31,7 @@ can be on many boards; its status lives in the task note only.
 | What does a click, a drag or «Move» on a phone write into the note? | `references/editing.md` |
 | The team has old kanban-plugin boards with card lines. How do they move over? | `references/migration.md` |
 | A card is missing, a count is wrong, an owner shows as a colour | `references/troubleshooting.md` |
-| Create a task, set a status, write the nightly list from a script | `references/script.md` |
+| Create a task, set a status, list the tasks, write the nightly list from a script | `references/script.md` |
 
 The package also carries the app: `layouts/` goes into `_layouts/`, and
 `projects/` (the queries, the validators and their patch) into the knowledge

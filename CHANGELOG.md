@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `tasks.py list` pulls and prints the tasks as they are now; the skill reads
+  every status and report through it in the same turn, so a card moved on the
+  website a minute ago is in the agent's answer.
 - The done column keeps at most `tasks_done_limit` cards in view, the
   newest by `done` (5 unless the board says otherwise); the rest fold under
   «Done earlier» with the old ones. A busy week no longer stretches the

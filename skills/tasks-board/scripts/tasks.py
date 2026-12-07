@@ -400,6 +400,46 @@ def cmd_lint(args):
         print(f'- [[{item["path"][:-3]}|{item["title"]}]] ({owner}): ' + '; '.join(item['problems']))
 
 
+def current_tasks(vault, project):
+    for path, _, meta in vault_notes(vault):
+        if text(meta.get('type')) != 'task':
+            continue
+        if text(meta.get('disposition')) == 'cancelled':
+            continue
+        if project and text(meta.get('project')) != project:
+            continue
+        yield {
+            'path': path,
+            'title': text(meta.get('title')) or pathlib.Path(path).stem,
+            'project': text(meta.get('project')),
+            'status': text(meta.get('status')),
+            'owner': text(meta.get('owner')),
+            'due': text(meta.get('due')),
+            'done': text(meta.get('done')),
+            'blocked': text(meta.get('blocked')),
+        }
+
+
+def cmd_list(args):
+    sync(args)
+    tasks = list(current_tasks(args.vault, args.project))
+    if args.json:
+        print(json.dumps(tasks, ensure_ascii=False, indent=1))
+        return
+    if not tasks:
+        print('No tasks.')
+        return
+    for task in tasks:
+        details = [task['status'] or 'no status', task['owner'] or 'no owner']
+        if task['due']:
+            details.append('due ' + task['due'])
+        if task['done']:
+            details.append('done ' + task['done'])
+        if task['blocked']:
+            details.append('blocked: ' + task['blocked'])
+        print(f'- [[{task["path"][:-3]}|{task["title"]}]] ({task["project"] or "no project"}): ' + '; '.join(details))
+
+
 def main():
     parser = argparse.ArgumentParser(description='Task notes and the boards that show them.')
     parser.add_argument('--vault', type=pathlib.Path, default=pathlib.Path(os.environ.get('TRIP2G_VAULT_DIR', '/opt/data/secondbrain')))
@@ -449,6 +489,11 @@ def main():
     clean.add_argument('--keys', default='owner,due,blocked,priority,project', help='comma-separated keys to look at')
     clean.add_argument('--dry-run', action='store_true', help='count, change nothing')
     clean.set_defaults(run=cmd_clean)
+
+    listing = sub.add_parser('list', help='the tasks as they are now, after a pull')
+    listing.add_argument('--project')
+    listing.add_argument('--json', action='store_true')
+    listing.set_defaults(run=cmd_list)
 
     check = sub.add_parser('lint', help='tasks that need a decision')
     check.add_argument('--json', action='store_true')
