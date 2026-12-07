@@ -1,0 +1,191 @@
+[
+ {
+  "path": "boards/Website.md",
+  "path_id": 1,
+  "version_id": 1,
+  "title": "Website board",
+  "permalink": "/boards/website",
+  "meta": {
+   "title": "Website board",
+   "layout": "tasks",
+   "tasks_filter": {
+    "project": "Website"
+   }
+  }
+ },
+ {
+  "path": "boards/All tasks.md",
+  "path_id": 2,
+  "version_id": 2,
+  "title": "All tasks",
+  "permalink": "/boards/all_tasks",
+  "meta": {
+   "title": "All tasks",
+   "layout": "tasks",
+   "tasks_filter": {
+    "type": "task"
+   },
+   "done": [
+    "Done",
+    "Blocked"
+   ]
+  }
+ },
+ {
+  "path": "tasks/website/First on both.md",
+  "path_id": 3,
+  "version_id": 3,
+  "title": "First on both",
+  "permalink": "/tasks/website/first_on_both",
+  "meta": {
+   "title": "First on both",
+   "type": "task",
+   "project": "Website",
+   "status": "Planned",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": {
+    "boards/Website": 10,
+    "boards/All tasks": 30
+   }
+  }
+ },
+ {
+  "path": "tasks/website/Placed only on Website.md",
+  "path_id": 4,
+  "version_id": 4,
+  "title": "Placed only on Website",
+  "permalink": "/tasks/website/placed_only_on_website",
+  "meta": {
+   "title": "Placed only on Website",
+   "type": "task",
+   "project": "Website",
+   "status": "Planned",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": {
+    "boards/Website": 20
+   }
+  }
+ },
+ {
+  "path": "tasks/website/Legacy number.md",
+  "path_id": 5,
+  "version_id": 5,
+  "title": "Legacy number",
+  "permalink": "/tasks/website/legacy_number",
+  "meta": {
+   "title": "Legacy number",
+   "type": "task",
+   "project": "Website",
+   "status": "Planned",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": 25
+  }
+ },
+ {
+  "path": "tasks/website/Placed only on All tasks.md",
+  "path_id": 6,
+  "version_id": 6,
+  "title": "Placed only on All tasks",
+  "permalink": "/tasks/website/placed_only_on_all_tasks",
+  "meta": {
+   "title": "Placed only on All tasks",
+   "type": "task",
+   "project": "Website",
+   "status": "In progress",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": {
+    "boards/All tasks": 10
+   }
+  }
+ },
+ {
+  "path": "tasks/website/Kept a renamed board.md",
+  "path_id": 7,
+  "version_id": 7,
+  "title": "Kept a renamed board",
+  "permalink": "/tasks/website/kept_a_renamed_board",
+  "meta": {
+   "title": "Kept a renamed board",
+   "type": "task",
+   "project": "Website",
+   "status": "Inbox",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": {
+    "boards/Old name": 10
+   }
+  }
+ },
+ {
+  "path": "tasks/website/Never placed.md",
+  "path_id": 8,
+  "version_id": 8,
+  "title": "Never placed",
+  "permalink": "/tasks/website/never_placed",
+  "meta": {
+   "title": "Never placed",
+   "type": "task",
+   "project": "Website",
+   "status": "Inbox",
+   "owner": "Leo",
+   "due": "2026-12-31"
+  }
+ },
+ {
+  "path": "tasks/website/Finished.md",
+  "path_id": 9,
+  "version_id": 9,
+  "title": "Finished",
+  "permalink": "/tasks/website/finished",
+  "meta": {
+   "title": "Finished",
+   "type": "task",
+   "project": "Website",
+   "status": "Done",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": 10
+  }
+ },
+ {
+  "path": "tasks/website/Waiting.md",
+  "path_id": 10,
+  "version_id": 10,
+  "title": "Waiting",
+  "permalink": "/tasks/website/waiting",
+  "meta": {
+   "title": "Waiting",
+   "type": "task",
+   "project": "Website",
+   "status": "Blocked",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": {
+    "boards/Website": 10
+   }
+  }
+ },
+ {
+  "path": "tasks/website/Cancelled before the rest.md",
+  "path_id": 11,
+  "version_id": 11,
+  "title": "Cancelled before the rest",
+  "permalink": "/tasks/website/cancelled_before_the_rest",
+  "meta": {
+   "title": "Cancelled before the rest",
+   "type": "task",
+   "project": "Website",
+   "status": "Planned",
+   "owner": "Leo",
+   "due": "2026-12-31",
+   "order": {
+    "boards/Website": 5
+   },
+   "disposition": "cancelled"
+  }
+ }
+]

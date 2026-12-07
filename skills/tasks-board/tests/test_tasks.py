@@ -31,6 +31,15 @@ class SetField(unittest.TestCase):
         self.assertEqual(tasks.set_field("---\nstatus: 'x'\n---\n", 'status', "it's"), "---\nstatus: 'it''s'\n---\n")
         self.assertEqual(tasks.set_field('---\r\nstatus: "a"\r\n---\r\nB\r\n', 'status', 'b'), '---\r\nstatus: "b"\r\n---\r\nB\r\n')
 
+    def test_replaces_a_nested_value_whole(self):
+        before = '---\norder:\n  boards/Website: 20\n  "boards/All tasks": 70\nstatus: Planned\n---\nB'
+        after = '---\norder: {"boards/Website": 10}\nstatus: Planned\n---\nB'
+        self.assertEqual(tasks.set_field(before, 'order', '{"boards/Website": 10}', number=True), after)
+
+    def test_replaces_a_dash_list_with_crlf(self):
+        before = '---\r\ntask_tags:\r\n- "[[a]]"\r\n- "[[b]]"\r\nstatus: x\r\n---\r\n'
+        self.assertEqual(tasks.set_field(before, 'task_tags', '["[[c]]"]', number=True), '---\r\ntask_tags: ["[[c]]"]\r\nstatus: x\r\n---\r\n')
+
     def test_adds_a_missing_field(self):
         self.assertEqual(tasks.set_field('---\ntitle: X\n---\nBody', 'done', '2026-11-23'), '---\ntitle: X\ndone: 2026-11-23\n---\nBody')
 
@@ -72,7 +81,8 @@ class Commands(unittest.TestCase):
     def test_lint_reports_what_needs_a_decision(self):
         out = run(self.vault, 'lint', '--json')
         self.assertEqual(out.returncode, 0, out.stderr)
-        found = {item['title']: item['problems'] for item in json.loads(out.stdout)}
+        found = {item['title']: [p for p in item['problems'] if not p.startswith('no priority')] for item in json.loads(out.stdout)}
+        found = {title: problems for title, problems in found.items() if problems}
         self.assertEqual(found, {
             'Clean the subscriber list': ['status "In review" is not a column of boards/Newsletter.md'],
             'Pick a sending day': ['no owner', 'no due date'],
@@ -189,6 +199,97 @@ class Commands(unittest.TestCase):
         self.assertNotEqual(out.returncode, 0)
         self.assertIn('--no-sync', out.stderr)
 
+
+
+class Levels(unittest.TestCase):
+
+    def test_thirds(self):
+        self.assertEqual([tasks.level_of(p, 1) for p in [1]], ['high'])
+        self.assertEqual([tasks.level_of(p, 2) for p in [1, 2]], ['high', 'medium'])
+        self.assertEqual([tasks.level_of(p, 3) for p in [1, 2, 3]], ['high', 'medium', 'low'])
+        self.assertEqual([tasks.level_of(p, 6) for p in range(1, 7)], ['high', 'high', 'medium', 'medium', 'low', 'low'])
+
+    def test_order_on_a_board(self):
+        self.assertEqual(tasks.order_on({'order': {'boards/Website': 20, 'boards/All tasks': 70}}, 'boards/All tasks'), 70)
+        self.assertEqual(tasks.order_on({'order': {'boards/Old': 20}}, 'boards/Website'), None)
+        self.assertEqual(tasks.order_on({'order': 30}, 'boards/Website'), 30)
+        self.assertEqual(tasks.order_on({}, 'boards/Website'), None)
+
+
+class Priority(unittest.TestCase):
+
+    PLANNED = ['tasks/website/Move the blog to the new domain.md', 'tasks/website/Fix the contact form on mobile.md']
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.vault = pathlib.Path(self.dir.name)
+        shutil.copytree(EXAMPLE, self.vault, dirs_exist_ok=True)
+        (self.vault / 'boards' / 'All tasks.md').write_text('---\ntitle: All tasks\nlayout: tasks\ntasks_filter:\n  type: task\n---\n')
+        made = run(self.vault, 'new', '--title', 'Write the FAQ', '--project', 'Website', '--status', 'Planned')
+        self.assertEqual(made.returncode, 0, made.stderr)
+        self.third = made.stdout.strip()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def move(self, path, *where):
+        out = run(self.vault, 'move', path, '--board', 'boards/Website', *where)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out
+
+    def order(self, path):
+        return tasks.meta_of((self.vault / path).read_text()).get('order')
+
+    def listed(self):
+        out = run(self.vault, 'list', '--project', 'Website', '--json')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return {t['path']: t['boards'] for t in json.loads(out.stdout)}
+
+    def test_move_on_one_board_keeps_the_other(self):
+        (self.vault / self.PLANNED[0]).write_text((self.vault / self.PLANNED[0]).read_text().replace('status:', 'order: {"boards/All tasks": 70}\nstatus:'))
+        self.move(self.PLANNED[0], '--top')
+        self.move(self.PLANNED[1], '--top')
+        self.assertEqual(self.order(self.PLANNED[0]), {'boards/All tasks': 70, 'boards/Website': 20})
+        self.assertEqual(self.order(self.PLANNED[1]), {'boards/Website': 10})
+
+    def test_move_over_a_legacy_number_keeps_it_on_the_other_board(self):
+        (self.vault / self.PLANNED[0]).write_text((self.vault / self.PLANNED[0]).read_text().replace('status:', 'order: 40\nstatus:'))
+        self.move(self.PLANNED[1], '--top')
+        self.assertEqual(self.order(self.PLANNED[0]), {'boards/All tasks': 40, 'boards/Website': 20})
+        all_tasks = next(b for b in self.listed()[self.PLANNED[0]] if b['board'] == 'boards/All tasks')
+        self.assertEqual((all_tasks['place'], all_tasks['unplaced']), (1, False))
+
+    def test_before_and_bottom(self):
+        self.move(self.PLANNED[0], '--top')
+        self.move(self.third, '--bottom')
+        self.move(self.PLANNED[1], '--before', self.third)
+        listed = self.listed()
+        website = {path: next(b for b in listed[path] if b['board'] == 'boards/Website') for path in [*self.PLANNED, self.third]}
+        self.assertEqual([(website[p]['place'], website[p]['of'], website[p]['level']) for p in [self.PLANNED[0], self.PLANNED[1], self.third]],
+                         [(1, 3, 'high'), (2, 3, 'medium'), (3, 3, 'low')])
+
+    def test_before_an_unplaced_task_refuses(self):
+        out = run(self.vault, 'move', self.PLANNED[0], '--board', 'boards/Website', '--before', self.third)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn('has no place', out.stderr)
+
+    def test_list_prints_levels_and_unplaced_reads_low(self):
+        (self.vault / self.PLANNED[0]).write_text((self.vault / self.PLANNED[0]).read_text().replace('status:', 'order: 40\nstatus:'))
+        out = run(self.vault, 'list', '--project', 'Website')
+        lines = {line.split(']]')[0]: line for line in out.stdout.splitlines()}
+        self.assertIn('All tasks: high (1 of 1); Website: high (1 of 1)', lines['- [[tasks/website/Move the blog to the new domain|Move the blog to the new domain'])
+        self.assertIn('All tasks: low (not placed); Website: low (not placed)', lines['- [[tasks/website/Fix the contact form on mobile|Fix the contact form on mobile'])
+        self.assertNotIn('!', out.stdout)
+        done = lines['- [[tasks/website/Choose a font pair|Choose a font pair']
+        self.assertNotIn('Website:', done)
+
+    def test_lint_lists_tasks_unplaced_on_a_board(self):
+        self.move(self.PLANNED[1], '--top')
+        out = run(self.vault, 'lint', '--json')
+        found = {item['path']: item['problems'] for item in json.loads(out.stdout)}
+        self.assertIn('no priority on boards/All tasks: place it with tasks.py move', found[self.PLANNED[1]])
+        self.assertNotIn('no priority on boards/Website: place it with tasks.py move', found[self.PLANNED[1]])
+        self.assertIn('no priority on boards/Website: place it with tasks.py move', found[self.third])
 
 if __name__ == '__main__':
     unittest.main()

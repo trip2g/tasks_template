@@ -21,6 +21,11 @@ function titlesIn(page: Page, title: string) {
 	return column(page, title).locator('[trip2gtasks_board_card_title]').allInnerTexts()
 }
 
+async function placedIn(page: Page, title: string) {
+	const placed = column(page, title).locator('[trip2gtasks_board_card]').filter({ hasNot: board(page).locator('[trip2gtasks_board_card_unplaced]') })
+	return placed.locator('[trip2gtasks_board_card_title]').allInnerTexts()
+}
+
 async function open(page: Page) {
 	await page.goto('/boards/mobile')
 	await board(page).locator('[trip2gtasks_board_column]').first().waitFor()
@@ -99,33 +104,37 @@ test.describe('the order of cards in a column', () => {
 	test('a card dropped on another card stands before it, and the order survives a reload', async ({ page }) => {
 		await open(page)
 		const before = await titlesIn(page, 'Planned')
+		const placed = await placedIn(page, 'Planned')
 		const last = before[before.length - 1]
-		const first = before[0]
+		const first = placed[0]
 		expect(last).not.toBe(first)
 
 		await cardIn(page, 'Planned', last).dragTo(cardIn(page, 'Planned', first))
 
-		await expect.poll(async () => (await titlesIn(page, 'Planned'))[0]).toBe(last)
-		const expected = [last, ...before.filter(title => title !== last)]
-		expect(await titlesIn(page, 'Planned')).toEqual(expected)
+		const rest = before.filter(title => title !== last)
+		const expected = [...rest.slice(0, rest.indexOf(first)), last, ...rest.slice(rest.indexOf(first))]
+		await expect.poll(() => titlesIn(page, 'Planned')).toEqual(expected)
 
 		await reload(page)
 		expect(await titlesIn(page, 'Planned')).toEqual(expected)
-		expect(await note(page, `tasks/mobile/${last}.md`)).toMatch(/^order: "?\d+"?$/m)
+		expect(await note(page, `tasks/mobile/${last}.md`)).toMatch(/boards\/Mobile"?: \d+/)
 	})
 
 	test('a card dropped on a card of another column joins that column at that place', async ({ page }) => {
 		await open(page)
-		const target = (await titlesIn(page, 'In progress'))[0]
+		const target = (await placedIn(page, 'In progress'))[0]
 
 		await cardIn(page, 'Planned', 'Biometric sign-in').dragTo(cardIn(page, 'In progress', target))
 
-		await expect.poll(() => titlesIn(page, 'In progress')).toContain('Biometric sign-in')
-		expect((await titlesIn(page, 'In progress'))[0]).toBe('Biometric sign-in')
+		const standsBefore = async () => {
+			const titles = await titlesIn(page, 'In progress')
+			return titles.includes('Biometric sign-in') && titles.indexOf('Biometric sign-in') === titles.indexOf(target) - 1
+		}
+		await expect.poll(standsBefore).toBe(true)
 		expect(await titlesIn(page, 'Planned')).not.toContain('Biometric sign-in')
 
 		await reload(page)
-		expect((await titlesIn(page, 'In progress'))[0]).toBe('Biometric sign-in')
+		expect(await standsBefore()).toBe(true)
 		expect(await note(page, 'tasks/mobile/Biometric sign-in.md')).toMatch(/^status: "?In progress"?$/m)
 	})
 

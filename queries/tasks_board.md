@@ -11,6 +11,8 @@ Params: `filter` (frontmatter key → value or list of values; a list in the tas
 
 A card's `tags` are the names its `task_tags` links point at (`"[[Design]]"` → `Design`); `tags` at the top lists every note with `type: task-tag`, so the board can colour them, filter by them and offer them in the edit window.
 
+A card's `order` is passed as written: a number that places it on every board, or a map from a board's path without `.md` to its place there (`{"boards/Website": 20}`). The board reads its own key; `path_id` grows with each new note, so cards with no place can stand newest first.
+
 Each card carries `flags`, which the board header counts over the cards on screen. A new flag is one more line in `flags(n)`; a board shows it by naming it in its `metrics`.
 
 ```jsonnet
@@ -77,7 +79,8 @@ local card(n) =
     due_date: isDate(due),
     overdue: flags(n).overdue,
     blocked: field(n, 'blocked'),
-    order: field(n, 'order'),
+    order: std.get(n.meta, 'order', null),
+    path_id: n.path_id,
     points: field(n, 'points'),
     tags: tagsOf(n),
     disposition: if field(n, 'disposition') == '' then 'active' else field(n, 'disposition'),

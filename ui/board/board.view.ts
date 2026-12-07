@@ -8,7 +8,8 @@ namespace $.$$ {
 		owner: string
 		project: string
 		due: string
-		order?: string
+		order?: unknown
+		path_id?: number
 		points?: string
 		due_date: boolean
 		overdue: boolean
@@ -35,6 +36,17 @@ namespace $.$$ {
 	}
 
 	type Move = { from: string, to: string }
+
+	type Placed = { from: string, to: unknown }
+
+	export type $trip2gtasks_board_place = {
+		board: string
+		status: string
+		place: number
+		of: number
+		level: $trip2gtasks_board_level
+		unplaced: boolean
+	}
 
 	type Estimate = { from: string, to: string }
 
@@ -189,7 +201,7 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
-		placed(next?: Record<string, Move>) {
+		placed(next?: Record<string, Placed>) {
 			return next ?? {}
 		}
 
@@ -218,7 +230,7 @@ namespace $.$$ {
 				if (estimate && estimate.from === (original.points ?? '')) card = { ...card, points: estimate.to }
 
 				const place = placed[card.path]
-				if (place && place.from === (original.order ?? '')) card = { ...card, order: place.to }
+				if (place && place.from === JSON.stringify(original.order ?? null)) card = { ...card, order: place.to }
 
 				return card
 			})
@@ -474,16 +486,25 @@ namespace $.$$ {
 			return key === outside ? this.outside_label() : key
 		}
 
-		order_of(card: $trip2gtasks_board_card) {
-			const value = Number(card.order)
-			return card.order && Number.isFinite(value) ? value : Number.POSITIVE_INFINITY
+		board_key() {
+			return $trip2gtasks_board_order_key(this.config().path)
 		}
 
-		sorted(cards: $trip2gtasks_board_card[]) {
+		place_of(card: $trip2gtasks_board_card) {
+			return $trip2gtasks_board_order_on(card.order, this.board_key())
+		}
+
+		ranked(key: string) {
+			return key !== outside && !this.finished().includes(key)
+		}
+
+		sorted(cards: $trip2gtasks_board_card[], lift = true) {
+			const unplaced = lift ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY
 			return [...cards].sort((a, b) => {
-				const order = this.order_of(a)
-				const other = this.order_of(b)
+				const order = this.place_of(a) ?? unplaced
+				const other = this.place_of(b) ?? unplaced
 				if (order !== other) return order < other ? -1 : 1
+				if (lift && order === unplaced && a.path_id !== b.path_id) return (b.path_id ?? 0) - (a.path_id ?? 0)
 				if (a.overdue !== b.overdue) return a.overdue ? -1 : 1
 				const due = (a.due_date ? a.due : '9999') .localeCompare(b.due_date ? b.due : '9999')
 				return due || a.title.localeCompare(b.title)
@@ -493,7 +514,7 @@ namespace $.$$ {
 		@$mol_mem_key
 		column_cards(key: string) {
 			const columns = this.columns()
-			return this.sorted(this.visible().filter(card => key === outside ? !columns.includes(card.status) : card.status === key))
+			return this.sorted(this.visible().filter(card => key === outside ? !columns.includes(card.status) : card.status === key), this.ranked(key))
 		}
 
 		finished_on(card: $trip2gtasks_board_card) {
@@ -542,6 +563,25 @@ namespace $.$$ {
 
 		override card_path(path: string) {
 			return path
+		}
+
+		column_of(card: $trip2gtasks_board_card) {
+			return this.columns().includes(card.status) ? card.status : outside
+		}
+
+		override card_side(path: string) {
+			const card = this.card(path)
+			if (!this.ranked(this.column_of(card))) return [this.Card_check(path)]
+			return [
+				this.Card_check(path),
+				this.Card_place(path),
+				...this.place_of(card) === null ? [this.Card_unplaced(path)] : [],
+			]
+		}
+
+		override card_place(path: string) {
+			const cards = this.column_cards(this.column_of(this.card(path)))
+			return String(cards.findIndex(card => card.path === path) + 1)
 		}
 
 		override card_title(path: string) {
@@ -911,6 +951,54 @@ namespace $.$$ {
 			return note?.html ?? ''
 		}
 
+		@$mol_mem
+		board_places(): Record<string, $trip2gtasks_board_place>[] {
+			try {
+				let res = this.run_index({})
+				if (res.__typename === 'ErrorPayload' && $trip2gtasks_env_clock_missing(res.message)) res = this.run_index({ today: this.today() })
+				if (res.__typename === 'ErrorPayload' || !Array.isArray(res.result)) return []
+				return (res.result as { places?: Record<string, $trip2gtasks_board_place> }[]).map(row => row.places ?? {})
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				return []
+			}
+		}
+
+		placed_elsewhere(path: string) {
+			return this.board_places().map(row => row[path]).filter(place => place && !place.unplaced).map(place => place.board)
+		}
+
+		run_index(params: Record<string, unknown>) {
+			return $trip2gtasks_board_tasks({ input: { query: '[[boards_index]]', params } }).noteQuery
+		}
+
+		@$mol_mem
+		task_places() {
+			const path = this.task_opened()
+			const places = new Map<string, $trip2gtasks_board_place>()
+			for (const row of this.board_places()) {
+				const place = row[path]
+				if (place) places.set(place.board, place)
+			}
+			return places
+		}
+
+		override task_levels_sub() {
+			return this.task_places().size ? [this.Task_levels_field()] : []
+		}
+
+		override task_levels() {
+			return [...this.task_places().keys()].map(board => this.Task_level(board))
+		}
+
+		override task_level(board: string) {
+			const place = this.task_places().get(board)!
+			const name = board.slice(board.lastIndexOf('/') + 1)
+			const level = { high: this.level_high_label(), medium: this.level_medium_label(), low: this.level_low_label() }[place.level]
+			const line = place.unplaced ? this.unplaced_line_label() : this.level_line_label()
+			return line.replace('{board}', name).replace('{level}', level).replace('{place}', String(place.place)).replace('{of}', String(place.of))
+		}
+
 		override task_title() {
 			return this.card(this.task_opened()).title
 		}
@@ -965,18 +1053,22 @@ namespace $.$$ {
 			const target = this.card_map().get(before)
 			if (!dragged || !target || path === before) return
 
+			const board = this.board_key()
 			const status = target.status
-			const siblings = this.sorted(this.cards().filter(card => card.status === status && card.disposition !== 'cancelled' && card.path !== path))
-			const index = siblings.findIndex(card => card.path === before)
-			const line = [...siblings.slice(0, index), dragged, ...siblings.slice(index)]
+			const siblings = this.sorted(this.cards().filter(card => card.status === status && card.disposition !== 'cancelled' && card.path !== path && this.place_of(card) !== null))
+			const index = Math.max(siblings.findIndex(card => card.path === before), 0)
+			const line = [...siblings.slice(0, index), this.card(path), ...siblings.slice(index)]
 
-			const orders = line.map((card, position) => ({ card, order: String((position + 1) * 10) }))
-			const changed = orders.filter(({ card, order }) => card.path === path || order !== (card.order ?? ''))
+			const orders = line.map((card, position) => ({ card, order: (position + 1) * 10 }))
+			const changed = orders
+				.filter(({ card, order }) => card.path === path || order !== this.place_of(card))
+				.map(({ card, order }) => ({ card, order: $trip2gtasks_board_order_with(card.order, board, order, this.placed_elsewhere(card.path)) }))
 
 			this.notice(null)
 
+			const originals = new Map(this.board().tasks.map(task => [task.path, task]))
 			const placed = { ...this.placed() }
-			for (const { card, order } of changed) placed[card.path] = { from: card.order ?? '', to: order }
+			for (const { card, order } of changed) placed[card.path] = { from: JSON.stringify(originals.get(card.path)?.order ?? null), to: order }
 			this.placed(placed)
 			if (dragged.status !== status) this.moves({ ...this.moves(), [path]: { from: dragged.status, to: status } })
 
@@ -990,8 +1082,8 @@ namespace $.$$ {
 				const moved = dragged.status === status ? { set: {}, unset: [] } : $trip2gtasks_board_status_meta(dragged.status, status, done_column, today)
 
 				const changes = changed.map(({ card, order }) => {
-					if (card.path !== path) return { meta: { path: card.path, set: { order: Number(order) } } }
-					return { meta: { path, set: { ...moved.set, order: Number(order) }, unset: moved.unset, expectedHash: note.latestContentHash } }
+					if (card.path !== path) return { meta: { path: card.path, set: { order } } }
+					return { meta: { path, set: { ...moved.set, order }, unset: moved.unset, expectedHash: note.latestContentHash } }
 				})
 
 				this.apply(path, ...changes)

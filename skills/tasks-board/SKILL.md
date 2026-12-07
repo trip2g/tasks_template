@@ -23,7 +23,7 @@ script over the files: each of those can be minutes or hours old.
 |---|---|
 | What is a task, what is a board, where does the status live? | `references/data-model.md` |
 | Which fields does a task have, and what values may they take? | `references/fields.md` |
-| How urgent is a task; how do I raise or lower its priority? | `references/fields.md`: priority is the position in the column (`order`), never a `priority` key |
+| How urgent is a task; how do I raise or lower its priority? | `references/fields.md`: priority is the position in the column on each board (`order`), set with `tasks.py move`, never a `priority` key |
 | How do I make a board, a person's board, the page of all boards? | `references/boards.md` |
 | Where do the numbers above the columns come from; how do I add one? | `references/metrics.md` |
 | How big is a task, what is the velocity, how do I estimate a task? | `references/points.md` |

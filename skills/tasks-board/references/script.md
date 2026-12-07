@@ -17,6 +17,8 @@ python3 $S points "tasks/Website/Fix the contact form.md" 3
 python3 $S points "tasks/Website/Fix the contact form.md" none
 python3 $S status "tasks/Website/Fix the contact form.md" "In progress"
 python3 $S status "tasks/Website/Fix the contact form.md" Done --evidence 'Maya: "fixed and deployed"'
+python3 $S move "tasks/Website/Fix the contact form.md" --board boards/Website --top
+python3 $S move "tasks/Website/Fix the contact form.md" --board boards/Website --before "tasks/Website/Draft the pricing page.md"
 python3 $S board --project Website --columns "Inbox,Planned,In progress,Blocked,Done"
 python3 $S list
 python3 $S list --project Website --json
@@ -37,7 +39,8 @@ field.
 ## What the tasks are now
 
 `list` pulls, then prints every task that is not cancelled: title, project,
-status, owner, due, done and the blocker; `--project` narrows it to one
+status, owner, due, done, the blocker and its priority on each board
+(«Website: high (2 of 12)», or «Website: low (not placed)»); `--project` narrows it to one
 project and `--json` gives the same as a list of objects. Read it before any
 answer about a status and before any report, in the same turn: a card moved
 on the website reaches the local copy only through this pull.
@@ -46,10 +49,20 @@ on the website reaches the local copy only through this pull.
 
 `lint` prints a Markdown section of open tasks that need someone's decision:
 no owner, no due date, a due that is not a date, overdue, blocked, a status
-that is not a column of its board, or a task no board shows. Paste it as is
+that is not a column of its board, a task no board shows, or a task with no
+priority on a board (no place in its column there). Paste it as is
 under the summary's «Нужно решение» heading; `--json` gives the same list as
 data. An empty section says `Nothing.`
 
+
+## Priority
+
+A task's priority on a board is its place in its column there. `move` sets
+it the way a drag on that board does: `--top`, `--bottom` (last of the placed
+cards) or `--before` another placed task of the same column; it renumbers the
+placed cards of that column on that board and leaves every other board as it
+was. Move a task only when a person said where it goes; a task nobody placed
+stays at the top with «!» and in `lint`.
 
 ## Stop conditions
 

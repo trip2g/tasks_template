@@ -13,6 +13,24 @@
   query no longer returns it.
 - `tasks.py clean` no longer looks at `priority` by default; pass
   `--keys` to include it.
+- `order` is kept per board: `{"boards/Website": 20, "boards/All tasks": 70}`,
+  keyed by the board note's path without `.md`. A drag writes only the key
+  of the board it happened on, so a task on two boards is no longer
+  reshuffled on the other one. A plain number still places the card on every
+  board with no key of its own; when a drag rewrites it, the number stays as
+  the key of the other boards that showed the card by it.
+- A card's left edge holds the checkbox, the card's number in its column
+  and, when it has no place on this board, «!» («Drag to set the
+  priority»). Such cards stand at the top, newest first, and count as the
+  lowest priority. Done columns show no numbers.
+- The task window lists the task's level on every board, by thirds:
+  «Website: high (2 of 12)». `boards_index` returns it as each board's
+  `places`.
+- `tasks.py move <task> --board <board> --top | --bottom | --before <task>`
+  sets a task's place on one board; `list` prints the level on each board;
+  `lint` lists tasks with no place on a board. `set_field` replaces a nested
+  value whole instead of leaving its indented lines behind.
+- The task validator accepts `order` as a number or a map of numbers.
 
 ## 0.4.1
 

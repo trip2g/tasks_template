@@ -147,10 +147,22 @@ $trip2gtasks_board $mol_book2
 					role \button
 					tabindex \0
 				sub /
-					<= Card_check* $mol_check_box
-						checked? <=> card_done*? false
-						enabled <= editable
-						hint <= done_hint @ \Done
+					<= Card_side* $mol_view
+						sub <= card_side* /
+							<= Card_check* $mol_check_box
+								checked? <=> card_done*? false
+								enabled <= editable
+								hint <= done_hint @ \Done
+							<= Card_place* $mol_view
+								attr *
+									title <= place_hint @ \Place in the column
+								sub / <= card_place* \
+							<= Card_unplaced* $mol_pop_over
+								align \bottom_right
+								Anchor <= Card_unplaced_mark* $mol_view
+									sub / \!
+								bubble_content / <= Card_unplaced_hint* $mol_paragraph
+									title <= unplaced_hint @ \Drag to set the priority
 					<= Card_main* $mol_view
 						sub <= card_main_sub* /
 							<= Card_title* $mol_view
@@ -256,10 +268,17 @@ $trip2gtasks_board $mol_book2
 							enabled <= editable
 							value? <=> task_status? \
 							dictionary <= status_options *
+					<= Task_levels $mol_view
+						sub <= task_levels_sub /
 					<= Task_content $mol_view
 						sub /
 							<= Task_note $trip2gtasks_note
 								html <= task_html \
+	Task_levels_field $mol_labeler
+		title <= levels_label @ \Priority on boards
+		content <= task_levels /
+	Task_level* $mol_paragraph
+		title <= task_level* \
 	Editor $mol_view
 		attr *
 			role \dialog
@@ -380,3 +399,8 @@ $trip2gtasks_board $mol_book2
 	swipe_label @ \Swipe sideways to see all {count} columns.
 	saved_warning_label @ \Saved with a warning
 	editor_empty_title_label @ \The title cannot be empty
+	level_line_label @ \{board}: {level} ({place} of {of})
+	unplaced_line_label @ \{board}: {level} (not placed)
+	level_high_label @ \high
+	level_medium_label @ \medium
+	level_low_label @ \low

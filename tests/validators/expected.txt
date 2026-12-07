@@ -5,6 +5,7 @@ boards/bad.md:0: critical validate validators/board.md: metrics[1] needs a label
 boards/bad.md:0: critical validate validators/board.md: points must be sorted and unique: [3, 1]
 tasks/loose.md:0: critical validate validators/task.md: status "Someday" is not a column of any board: Inbox, Doing, Blocked, Done
 tasks/loose.md:0: warning validate validators/task.md: due "next week" is not a date (YYYY-MM-DD), so it is never overdue
+tasks/loose.md:0: warning validate validators/task.md: order is the place in the column: a number, or one per board such as {"boards/Website": 20}; drag the card to set it
 tasks/loose.md:0: warning validate validators/task.md: owner "Kim" is not in the list of people
 tasks/loose.md:0: warning validate validators/task.md: points must be a number such as 3, so the board and its velocity count it
 tasks/stuck.md:0: critical validate validators/task.md: status "Blocked" needs a reason in blocked

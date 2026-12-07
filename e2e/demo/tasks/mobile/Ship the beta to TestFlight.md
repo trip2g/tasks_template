@@ -2,6 +2,9 @@
 title: "Ship the beta to TestFlight"
 type: task
 project: "Mobile app"
+order:
+  boards/Mobile: 20
+  boards/Mobile triage: 10
 status: "In progress"
 points: 3
 priority: high

@@ -1,0 +1,186 @@
+[
+   {
+      "blocked": 0,
+      "columns": [
+         {
+            "count": 2,
+            "status": "Inbox"
+         },
+         {
+            "count": 3,
+            "status": "Planned"
+         },
+         {
+            "count": 1,
+            "status": "In progress"
+         },
+         {
+            "count": 1,
+            "status": "Blocked"
+         },
+         {
+            "count": 1,
+            "status": "Done"
+         }
+      ],
+      "custom": false,
+      "needs_decision": 0,
+      "no_due": 0,
+      "no_owner": 0,
+      "outside": 0,
+      "overdue": 0,
+      "owners": [
+         "Leo"
+      ],
+      "path": "boards/All tasks.md",
+      "permalink": "/boards/all_tasks",
+      "places": {
+         "tasks/website/First on both.md": {
+            "board": "boards/All tasks",
+            "level": "medium",
+            "of": 2,
+            "place": 2,
+            "status": "Planned",
+            "unplaced": false
+         },
+         "tasks/website/Kept a renamed board.md": {
+            "board": "boards/All tasks",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/website/Legacy number.md": {
+            "board": "boards/All tasks",
+            "level": "high",
+            "of": 2,
+            "place": 1,
+            "status": "Planned",
+            "unplaced": false
+         },
+         "tasks/website/Never placed.md": {
+            "board": "boards/All tasks",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/website/Placed only on All tasks.md": {
+            "board": "boards/All tasks",
+            "level": "high",
+            "of": 1,
+            "place": 1,
+            "status": "In progress",
+            "unplaced": false
+         },
+         "tasks/website/Placed only on Website.md": {
+            "board": "boards/All tasks",
+            "level": "low",
+            "of": 2,
+            "place": 0,
+            "status": "Planned",
+            "unplaced": true
+         }
+      },
+      "title": "All tasks",
+      "total": 9
+   },
+   {
+      "blocked": 0,
+      "columns": [
+         {
+            "count": 2,
+            "status": "Inbox"
+         },
+         {
+            "count": 3,
+            "status": "Planned"
+         },
+         {
+            "count": 1,
+            "status": "In progress"
+         },
+         {
+            "count": 1,
+            "status": "Blocked"
+         },
+         {
+            "count": 1,
+            "status": "Done"
+         }
+      ],
+      "custom": false,
+      "needs_decision": 0,
+      "no_due": 0,
+      "no_owner": 0,
+      "outside": 0,
+      "overdue": 0,
+      "owners": [
+         "Leo"
+      ],
+      "path": "boards/Website.md",
+      "permalink": "/boards/website",
+      "places": {
+         "tasks/website/First on both.md": {
+            "board": "boards/Website",
+            "level": "high",
+            "of": 3,
+            "place": 1,
+            "status": "Planned",
+            "unplaced": false
+         },
+         "tasks/website/Kept a renamed board.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/website/Legacy number.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 3,
+            "place": 3,
+            "status": "Planned",
+            "unplaced": false
+         },
+         "tasks/website/Never placed.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/website/Placed only on All tasks.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "In progress",
+            "unplaced": true
+         },
+         "tasks/website/Placed only on Website.md": {
+            "board": "boards/Website",
+            "level": "medium",
+            "of": 3,
+            "place": 2,
+            "status": "Planned",
+            "unplaced": false
+         },
+         "tasks/website/Waiting.md": {
+            "board": "boards/Website",
+            "level": "high",
+            "of": 1,
+            "place": 1,
+            "status": "Blocked",
+            "unplaced": false
+         }
+      },
+      "title": "Website board",
+      "total": 9
+   }
+]

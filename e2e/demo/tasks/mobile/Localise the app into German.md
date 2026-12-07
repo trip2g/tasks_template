@@ -2,6 +2,8 @@
 title: "Localise the app into German"
 type: task
 project: "Mobile app"
+order:
+  boards/Mobile: 10
 status: "Planned"
 points: 2
 priority: low
