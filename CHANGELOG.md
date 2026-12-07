@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `tasks.py list` pulls and prints the tasks as they are now; the skill reads
+  every status and report through it in the same turn, so a card moved on the
+  website a minute ago is in the agent's answer.
+
 - A board can switch points off: `points: false` or `points: null` hides the
   bars on its cards, the sums in its column heads and the velocity in its
   header. The board validator accepts both, and the agent skill refuses

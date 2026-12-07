@@ -18,6 +18,8 @@ python3 $S points "tasks/Website/Fix the contact form.md" none
 python3 $S status "tasks/Website/Fix the contact form.md" "In progress"
 python3 $S status "tasks/Website/Fix the contact form.md" Done --evidence 'Maya: "fixed and deployed"'
 python3 $S board --project Website --columns "Inbox,Planned,In progress,Blocked,Done"
+python3 $S list
+python3 $S list --project Website --json
 python3 $S lint --heading "Нужно решение"
 python3 $S clean --placeholder "не назначен" --placeholder "не задано" --dry-run
 ```
@@ -31,6 +33,14 @@ set it with the `upsert_frontmatter_field` tool of the knowledge base, which
 leaves the body as it was. Never rewrite a task note whole to change one
 field.
 
+
+## What the tasks are now
+
+`list` pulls, then prints every task that is not cancelled: title, project,
+status, owner, due, done and the blocker; `--project` narrows it to one
+project and `--json` gives the same as a list of objects. Read it before any
+answer about a status and before any report, in the same turn: a card moved
+on the website reaches the local copy only through this pull.
 
 ## The nightly summary
 

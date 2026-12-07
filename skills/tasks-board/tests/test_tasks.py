@@ -45,6 +45,30 @@ class Commands(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
+    def test_list_reads_the_notes_as_they_are_now(self):
+        made = run(self.vault, 'new', '--title', 'Listed task', '--project', 'Listing', '--status', 'Planned')
+        self.assertEqual(made.returncode, 0, made.stderr)
+        note = self.vault / made.stdout.strip()
+        note.write_text(note.read_text().replace('status: "Planned"', 'status: "Done"\ndone: 2026-11-23'))
+        out = run(self.vault, 'list', '--project', 'Listing', '--json')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        listed = json.loads(out.stdout)
+        self.assertEqual([(t['title'], t['status'], t['done']) for t in listed], [('Listed task', 'Done', '2026-11-23')])
+
+    def test_list_leaves_out_cancelled_tasks(self):
+        made = run(self.vault, 'new', '--title', 'Dropped task', '--project', 'Listing')
+        note = self.vault / made.stdout.strip()
+        note.write_text(note.read_text().replace('disposition: active', 'disposition: cancelled'))
+        out = run(self.vault, 'list', '--project', 'Listing')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.stdout.strip(), 'No tasks.')
+
+    def test_list_without_the_sync_script_refuses(self):
+        cmd = [sys.executable, str(SCRIPT), '--vault', str(self.vault), 'list']
+        out = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn('--no-sync', out.stderr)
+
     def test_lint_reports_what_needs_a_decision(self):
         out = run(self.vault, 'lint', '--json')
         self.assertEqual(out.returncode, 0, out.stderr)
