@@ -291,6 +291,9 @@ $trip2gtasks_board $mol_book2
 							<= Editor_title_field $mol_labeler
 								title <= title_label @ \Title
 								content / <= Editor_title $mol_string
+									event *
+										^
+										focus? <=> field_select? null
 									value? <=> editor_title? \
 									submit? <=> editor_save? null
 							<= Editor_status_field $mol_labeler
@@ -319,6 +322,9 @@ $trip2gtasks_board $mol_book2
 							<= Editor_due_field $mol_labeler
 								title <= due_label @ \Due
 								content / <= Editor_due $mol_string
+									event *
+										^
+										focus? <=> field_select? null
 									hint <= due_hint @ \YYYY-MM-DD, or any text
 									value? <=> editor_due? \
 							<= Editor_priority_field $mol_labeler
@@ -329,6 +335,9 @@ $trip2gtasks_board $mol_book2
 							<= Editor_blocked_field $mol_labeler
 								title <= blocked_label @ \Blocked by
 								content / <= Editor_blocked $mol_string
+									event *
+										^
+										focus? <=> field_select? null
 									hint <= blocked_hint @ \Nothing
 									value? <=> editor_blocked? \
 							<= Editor_description_field $mol_labeler
@@ -363,7 +372,7 @@ $trip2gtasks_board $mol_book2
 	velocity_bar_label @ \From {start}: {points} pts
 	active_label @ \Active
 	overdue_metric_label @ \Overdue
-	blocked_metric_label @ \Blocked
+	blocked_metric_label @ \Has a blocker
 	all_tags_label @ \All tags
 	tag_about_label @ \Tag: {tag}
 	tag_name_bad_label @ \A tag name cannot hold / \\ [ ] | # ^

@@ -230,10 +230,14 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		owner_value(next?: string) {
+			return next ?? $trip2gtasks_board_owner_from($trip2gtasks_env_search())
+		}
+
 		override owner_filter(next?: string) {
-			if (next === undefined) return $trip2gtasks_board_owner_from($trip2gtasks_env_search())
-			if (next !== nobody) $trip2gtasks_env_replace_search($trip2gtasks_board_owner_search($trip2gtasks_env_search(), next))
-			return next
+			if (next === undefined) return this.owner_value()
+			$trip2gtasks_env_push_search($trip2gtasks_board_owner_search($trip2gtasks_env_search(), next === nobody ? '' : next), '')
+			return this.owner_value(next)
 		}
 
 		owners_of(card: $trip2gtasks_board_card) {
@@ -249,10 +253,14 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		tag_value(next?: string) {
+			return next ?? $trip2gtasks_board_param_from($trip2gtasks_env_search(), 'tag')
+		}
+
 		override tag_filter(next?: string) {
-			if (next === undefined) return $trip2gtasks_board_param_from($trip2gtasks_env_search(), 'tag')
-			$trip2gtasks_env_replace_search($trip2gtasks_board_param_search($trip2gtasks_env_search(), 'tag', next))
-			return next
+			if (next === undefined) return this.tag_value()
+			$trip2gtasks_env_push_search($trip2gtasks_board_param_search($trip2gtasks_env_search(), 'tag', next), '')
+			return this.tag_value(next)
 		}
 
 		tags_of(card: $trip2gtasks_board_card) {
@@ -878,7 +886,7 @@ namespace $.$$ {
 		override board_pages() {
 			return [
 				this.Board_page(),
-				...this.task_showing() ? [this.Task()] : [],
+				...this.task_showing() && !this.editor_draft() ? [this.Task()] : [],
 				...this.editor_draft() ? [this.Editor()] : [],
 			]
 		}
@@ -897,7 +905,10 @@ namespace $.$$ {
 		history_watch() {
 			new this.$.$mol_after_tick(() => this.editor_follow())
 			return $trip2gtasks_env_on_history(() => {
-				this.location_search($trip2gtasks_env_search())
+				const search = $trip2gtasks_env_search()
+				this.location_search(search)
+				this.owner_value($trip2gtasks_board_owner_from(search))
+				this.tag_value($trip2gtasks_board_param_from(search, 'tag'))
 				this.editor_follow()
 			})
 		}
@@ -1171,7 +1182,14 @@ namespace $.$$ {
 		}
 
 		override editor_heading() {
-			return this.editor_draft()?.before.title ?? ''
+			const draft = this.editor_draft()
+			return draft?.after.title.trim() || draft?.before.title || ''
+		}
+
+		override field_select(event?: FocusEvent) {
+			const input = event?.target as HTMLInputElement | null
+			input?.select?.()
+			return null
 		}
 
 		override editor_uri() {

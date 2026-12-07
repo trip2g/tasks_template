@@ -47,7 +47,7 @@ test.describe('the board as the demo shows it', () => {
 		await open(page)
 
 		await expect(board(page).locator('[trip2gtasks_board_column_title]')).toHaveText(columns)
-		expect(await metrics(page)).toEqual(['Active: 12', 'Overdue: 4', 'Blocked: 2'])
+		expect(await metrics(page)).toEqual(['Active: 12', 'Overdue: 4', 'Has a blocker: 2'])
 		expect(await counts(page)).toEqual({ Inbox: '3', Planned: '4', 'In progress': '3', Blocked: '2', Done: '3' })
 
 		expect(await titlesIn(page, 'Done')).toEqual(['Implement push notifications'])
@@ -66,26 +66,26 @@ test.describe('the board as the demo shows it', () => {
 		expect(await titlesIn(page, 'In progress')).toEqual(['Fix the login loop on Android 12'])
 		expect(await titlesIn(page, 'Planned')).toEqual(['Localise the app into German'])
 		expect(await titlesIn(page, 'Blocked')).toEqual(['Renew the developer certificate'])
-		expect(await metrics(page)).toEqual(['Active: 3', 'Overdue: 1', 'Blocked: 1'])
+		expect(await metrics(page)).toEqual(['Active: 3', 'Overdue: 1', 'Has a blocker: 1'])
 		expect(await counts(page)).toEqual({ Inbox: '0', Planned: '1', 'In progress': '1', Blocked: '1', Done: '0' })
 
 		await card(page, 'Fix the login loop').locator('[trip2gtasks_board_owner_mark]').click()
 
 		await expect.poll(() => new URL(page.url()).searchParams.get('owner')).toBeNull()
-		expect(await metrics(page)).toEqual(['Active: 12', 'Overdue: 4', 'Blocked: 2'])
+		expect(await metrics(page)).toEqual(['Active: 12', 'Overdue: 4', 'Has a blocker: 2'])
 		await expect(board(page).locator('[trip2gtasks_board_card]')).toHaveCount(13)
 	})
 
 	test('a link with ?owner= opens the board already filtered, and a reload keeps it', async ({ page }) => {
 		await open(page, '?owner=Priya')
 
-		expect(await metrics(page)).toEqual(['Active: 3', 'Overdue: 2', 'Blocked: 1'])
+		expect(await metrics(page)).toEqual(['Active: 3', 'Overdue: 2', 'Has a blocker: 1'])
 		expect(await titlesIn(page, 'Done')).toEqual(['Implement push notifications'])
 		expect(await counts(page)).toEqual({ Inbox: '0', Planned: '1', 'In progress': '1', Blocked: '1', Done: '1' })
 
 		await page.reload()
 		await board(page).locator('[trip2gtasks_board_column]').first().waitFor()
-		expect(await metrics(page)).toEqual(['Active: 3', 'Overdue: 2', 'Blocked: 1'])
+		expect(await metrics(page)).toEqual(['Active: 3', 'Overdue: 2', 'Has a blocker: 1'])
 	})
 
 	test('the search box narrows the cards and the metrics follow it', async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe('the board as the demo shows it', () => {
 		await board(page).getByPlaceholder('Search cards').fill('login')
 
 		await expect(board(page).locator('[trip2gtasks_board_card]')).toHaveCount(1)
-		expect(await metrics(page)).toEqual(['Active: 1', 'Overdue: 0', 'Blocked: 0'])
+		expect(await metrics(page)).toEqual(['Active: 1', 'Overdue: 0', 'Has a blocker: 0'])
 		expect(await counts(page)).toEqual({ Inbox: '0', Planned: '0', 'In progress': '1', Blocked: '0', Done: '0' })
 	})
 
@@ -115,16 +115,16 @@ test.describe('the board as the demo shows it', () => {
 
 	test('the header metrics follow a move into the done column', async ({ page }) => {
 		await open(page)
-		expect(await metrics(page)).toEqual(['Active: 12', 'Overdue: 4', 'Blocked: 2'])
+		expect(await metrics(page)).toEqual(['Active: 12', 'Overdue: 4', 'Has a blocker: 2'])
 
 		await drag(page, 'Renew the developer certificate', 'Done')
 
-		await expect.poll(() => metrics(page)).toEqual(['Active: 11', 'Overdue: 3', 'Blocked: 1'])
+		await expect.poll(() => metrics(page)).toEqual(['Active: 11', 'Overdue: 3', 'Has a blocker: 1'])
 		expect(await titlesIn(page, 'Done')).toContain('Renew the developer certificate')
 
 		await page.reload()
 		await board(page).locator('[trip2gtasks_board_column]').first().waitFor()
-		expect(await metrics(page)).toEqual(['Active: 11', 'Overdue: 3', 'Blocked: 1'])
+		expect(await metrics(page)).toEqual(['Active: 11', 'Overdue: 3', 'Has a blocker: 1'])
 		expect(await titlesIn(page, 'Done')).toContain('Renew the developer certificate')
 	})
 
@@ -141,6 +141,6 @@ test.describe('the board as the demo shows it', () => {
 		await page.reload()
 		await board(page).locator('[trip2gtasks_board_column]').first().waitFor()
 		expect(await titlesIn(page, 'Done')).toContain('Add the dark theme')
-		expect(await metrics(page)).toEqual(['Active: 10', 'Overdue: 3', 'Blocked: 1'])
+		expect(await metrics(page)).toEqual(['Active: 10', 'Overdue: 3', 'Has a blocker: 1'])
 	})
 })

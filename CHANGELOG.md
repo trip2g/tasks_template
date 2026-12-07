@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- A text field of the edit window selects its text when the keyboard
+  focuses it, so typing replaces the value; before, Tab put the caret at
+  the start and a typed date was glued to the old one
+  (`2027-03-052027-03-01`), which silently stopped the card being overdue.
+- The header metric for cards with a reason in `blocked` reads «Has a
+  blocker»; it read «Blocked» and disagreed with the Blocked column, which
+  counts the status.
+- The page of all boards no longer counts cancelled tasks in its columns,
+  so its numbers match the board, which hides them.
+- Editing from the task window hides that window until the edit window
+  closes, instead of stacking the two; the edit window's heading follows
+  the title as it is typed.
+- The edit window's Cancel and Save stay in view at the bottom of a long
+  form.
+- A tag or owner filter is a step in the browser history: Back returns to
+  the previous filter instead of leaving the board.
 - Tags, as in Kaiten. A tag is a note with `type: task-tag` (by convention
   in `task_tags/`), an optional `color` and a text saying what it means. A
   task links them in `task_tags: ["[[Design]]"]`. Cards show them as chips;
