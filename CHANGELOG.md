@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - The edit window's Cancel and Save lie over the form. Before, a focused
   or hovered Description field under them took the click, so Save did
