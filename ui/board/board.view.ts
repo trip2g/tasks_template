@@ -90,6 +90,11 @@ namespace $.$$ {
 			return Number.isFinite(days) && days >= 0 ? days : 14
 		}
 
+		done_limit() {
+			const limit = Number(this.meta().tasks_done_limit ?? 5)
+			return Number.isInteger(limit) && limit >= 0 ? limit : 5
+		}
+
 		today() {
 			return $trip2gtasks_env_today()
 		}
@@ -504,14 +509,7 @@ namespace $.$$ {
 			const cards = this.column_cards(key)
 			if (key !== this.board().done_column) return { recent: cards, older: [] as typeof cards }
 
-			const today = this.board().today
-			const limit = this.done_days()
-			const old = (card: $trip2gtasks_board_card) => {
-				const date = this.finished_on(card)
-				return !date || $trip2gtasks_env_days_between(date, today) > limit
-			}
-
-			return { recent: cards.filter(card => !old(card)), older: cards.filter(old) }
+			return $trip2gtasks_board_done_split(cards, card => this.finished_on(card), this.board().today, this.done_days(), this.done_limit())
 		}
 
 		override column_points(key: string) {
