@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `patches/tasks_share.md` shares every task's frontmatter
+  (`share_frontmatter: ['*']`) with readers of the task who ask for it,
+  so a federated reader sees the task's fields. Replace `*` with a key
+  list to share less. Needs trip2g with `share_frontmatter`.
 - Priority is the card's position in its column (`order`, lower first,
   written by drag), not a field. The board no longer shows a priority pill
   or a red edge, and the edit window has no Priority field, so Save neither
