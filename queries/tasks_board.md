@@ -77,7 +77,6 @@ local card(n) =
     due_date: isDate(due),
     overdue: flags(n).overdue,
     blocked: field(n, 'blocked'),
-    priority: field(n, 'priority'),
     order: field(n, 'order'),
     points: field(n, 'points'),
     tags: tagsOf(n),

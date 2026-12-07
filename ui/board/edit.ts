@@ -7,7 +7,6 @@ namespace $ {
 		tags: string[]
 		due: string
 		blocked: string
-		priority: string
 	}
 
 	export type $trip2gtasks_board_meta_change = {
@@ -37,7 +36,6 @@ namespace $ {
 
 		if (after.due.trim() !== before.due) put('due', after.due.trim(), !after.due.trim())
 		if (after.blocked.trim() !== before.blocked) put('blocked', after.blocked.trim(), !after.blocked.trim())
-		if (after.priority.trim() !== before.priority) put('priority', after.priority.trim(), !after.priority.trim())
 
 		if (after.status !== before.status) {
 			const moved = $trip2gtasks_board_status_meta(before.status, after.status, done, today)

@@ -296,14 +296,6 @@
 	opacity: 1;
 }
 
-[trip2gtasks_board_card_body][trip2gtasks_board_priority="high"] {
-	box-shadow: inset .1875rem 0 0 var(--trip2gtasks_priority_high);
-}
-
-[trip2gtasks_board_card_body][trip2gtasks_board_priority="high"]:hover {
-	box-shadow: inset .1875rem 0 0 var(--trip2gtasks_priority_high);
-}
-
 [trip2gtasks_board_column_head][trip2gtasks_board_accent] [trip2gtasks_board_column_title]::before {
 	content: "";
 	display: inline-block;
@@ -393,8 +385,7 @@
 	background: var(--airkit_selected);
 }
 
-[trip2gtasks_board_editor_status],
-[trip2gtasks_board_editor_priority] {
+[trip2gtasks_board_editor_status] {
 	flex-wrap: wrap;
 }
 
@@ -479,7 +470,6 @@
 	--trip2gtasks_accent_3: var(--trip2gtasks_accent_none);
 	--trip2gtasks_accent_4: var(--trip2gtasks_accent_none);
 	--trip2gtasks_accent_done: var(--airkit_ok);
-	--trip2gtasks_priority_high: var(--airkit_bad);
 	--mol_theme_back: var(--airkit_mid);
 	--mol_theme_card: var(--airkit_card);
 	--mol_theme_field: var(--airkit_mid);
@@ -605,7 +595,6 @@
 	background: var(--trip2gtasks_done_surface);
 }
 
-[trip2gtasks_board_priority_mark][airkit_pill]:not([airkit_pill_tone="bad"]),
 [trip2gtasks_board_owner_mark][airkit_pill] {
 	background: var(--airkit_idle_tint);
 	color: var(--airkit_shade);

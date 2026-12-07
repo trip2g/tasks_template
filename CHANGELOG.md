@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Priority is the card's position in its column (`order`, lower first,
+  written by drag), not a field. The board no longer shows a priority pill
+  or a red edge, and the edit window has no Priority field, so Save neither
+  writes nor removes `priority`. A note that has the key keeps it; the board
+  query no longer returns it.
+- `tasks.py clean` no longer looks at `priority` by default; pass
+  `--keys` to include it.
+
 ## 0.4.1
 
 - The edit window's Cancel and Save lie over the form. Before, a focused

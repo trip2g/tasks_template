@@ -65,7 +65,6 @@ disposition: active
 | Field | Meaning |
 |---|---|
 | `status` | the column the card is in, written exactly as the board names it |
-| `priority` | `low`, `medium`, `high` or any text; `high` gets a red edge on the card |
 | `order` | a number; cards of a column with one stand in that order, before the cards without |
 | `owner` | who does it; absent shows «No owner» |
 | `due` | `YYYY-MM-DD`; any other text is shown as is and is never overdue |
@@ -79,6 +78,11 @@ disposition: active
 there is nothing to say; do not write a placeholder such as «not assigned».
 The template reads an absent key, an empty string and `null` alike.
 `tasks.py clean` removes placeholders a vault already has.
+
+**Priority is the position in the column.** A card higher in its column
+matters more: `order`, lower first, and dragging a card writes it. There is
+no `priority` field; a note that still has one keeps it, and the board
+ignores it.
 
 A card is overdue when `due` is a date before today, its status is not the
 done column, and it is neither `completed` nor `cancelled`.

@@ -24,7 +24,7 @@ python3 $S lint --heading "Нужно решение"
 python3 $S clean --placeholder "не назначен" --placeholder "не задано" --dry-run
 ```
 
-`clean` removes the keys `owner`, `due`, `blocked`, `priority` and `project`
+`clean` removes the keys `owner`, `due`, `blocked` and `project`
 of task notes whose value is one of the placeholders. Run it with `--dry-run`
 first and show the counts to the owner before running it for real.
 

@@ -45,7 +45,6 @@
          "path": "tasks/website/Choose a font pair.md",
          "permalink": "/tasks/website/choose_a_font_pair",
          "points": "1",
-         "priority": "",
          "project": "Website",
          "status": "Done",
          "tags": [
@@ -70,7 +69,6 @@
          "path": "tasks/website/Collect testimonials.md",
          "permalink": "/tasks/website/collect_testimonials",
          "points": "",
-         "priority": "",
          "project": "Website",
          "status": "Inbox",
          "tags": [ ],
@@ -93,7 +91,6 @@
          "path": "tasks/website/Draft the pricing page.md",
          "permalink": "/tasks/website/draft_the_pricing_page",
          "points": "3",
-         "priority": "",
          "project": "Website",
          "status": "In progress",
          "tags": [
@@ -119,7 +116,6 @@
          "path": "tasks/website/Fix the contact form on mobile.md",
          "permalink": "/tasks/website/fix_the_contact_form_on_mobile",
          "points": "2",
-         "priority": "",
          "project": "Website",
          "status": "Planned",
          "tags": [
@@ -144,7 +140,6 @@
          "path": "tasks/website/Move the blog to the new domain.md",
          "permalink": "/tasks/website/move_the_blog_to_the_new_domain",
          "points": "",
-         "priority": "",
          "project": "Website",
          "status": "Planned",
          "tags": [ ],
@@ -167,7 +162,6 @@
          "path": "tasks/website/Publish the accessibility statement.md",
          "permalink": "/tasks/website/publish_the_accessibility_statement",
          "points": "2",
-         "priority": "",
          "project": "Website",
          "status": "Done",
          "tags": [ ],
@@ -190,7 +184,6 @@
          "path": "tasks/website/Replace the hero photo.md",
          "permalink": "/tasks/website/replace_the_hero_photo",
          "points": "1",
-         "priority": "",
          "project": "Website",
          "status": "Blocked",
          "tags": [
