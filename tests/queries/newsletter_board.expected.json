@@ -44,7 +44,6 @@
          "path": "tasks/newsletter/Clean the subscriber list.md",
          "permalink": "/tasks/newsletter/clean_the_subscriber_list",
          "points": "",
-         "priority": "",
          "project": "Newsletter",
          "status": "In review",
          "tags": [ ],
@@ -67,7 +66,6 @@
          "path": "tasks/newsletter/Pick a sending day.md",
          "permalink": "/tasks/newsletter/pick_a_sending_day",
          "points": "",
-         "priority": "",
          "project": "Newsletter",
          "status": "Inbox",
          "tags": [ ],
@@ -90,7 +88,6 @@
          "path": "tasks/newsletter/Write the December issue.md",
          "permalink": "/tasks/newsletter/write_the_december_issue",
          "points": "5",
-         "priority": "",
          "project": "Newsletter",
          "status": "Planned",
          "tags": [

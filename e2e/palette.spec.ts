@@ -43,21 +43,13 @@ for (const scheme of ['light', 'dark'] as const) {
 			expect(green).toBeGreaterThan(red)
 		})
 
-		test('a high priority card carries a red edge and a red priority pill; a low one stays neutral', async ({ page }) => {
+		test('a card whose note says priority: high has no red edge and no priority pill', async ({ page }) => {
 			await open(page, scheme)
 
-			const high = board(page).locator('[trip2gtasks_board_card_body][trip2gtasks_board_priority="high"]').first()
-			await expect(high).toBeVisible()
-			expect(await high.evaluate(element => getComputedStyle(element).boxShadow)).toMatch(/inset/)
-
-			const pill = high.locator('[trip2gtasks_board_priority_mark]')
-			await expect(pill).toHaveText('High')
-			const [red, green] = await colorOf(pill, 'color')
-			expect(red).toBeGreaterThan(green)
-
-			const low = board(page).locator('[trip2gtasks_board_priority_mark]').filter({ hasText: 'Low' }).first()
-			const [lowRed, lowGreen, lowBlue] = await colorOf(low, 'color')
-			expect(Math.max(lowRed, lowGreen, lowBlue) - Math.min(lowRed, lowGreen, lowBlue)).toBeLessThan(48)
+			const card = board(page).locator('[trip2gtasks_board_card_body]').filter({ hasText: 'Fix the login loop on Android 12' })
+			await expect(card).toBeVisible()
+			expect(await card.evaluate(element => getComputedStyle(element).boxShadow)).not.toMatch(/inset/)
+			await expect(card).not.toContainText('High')
 		})
 
 		test('owners get their own colour dot, the same one on every card of that person', async ({ page }) => {

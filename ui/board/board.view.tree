@@ -146,7 +146,6 @@ $trip2gtasks_board $mol_book2
 				attr *
 					role \button
 					tabindex \0
-					trip2gtasks_board_priority <= card_priority* \
 				sub /
 					<= Card_check* $mol_check_box
 						checked? <=> card_done*? false
@@ -210,9 +209,6 @@ $trip2gtasks_board $mol_book2
 			title <= tag_hint @ \Show only the cards with this tag
 		event *
 			click? <=> tag_pick*? null
-	Priority_mark* $airkit_pill
-		title <= card_priority_title* \
-		tone <= card_priority_tone* \neutral
 	Due_mark* $airkit_pill
 		title <= card_due* \
 		tone <= card_due_tone* \neutral
@@ -327,11 +323,6 @@ $trip2gtasks_board $mol_book2
 										focus? <=> field_select? null
 									hint <= due_hint @ \YYYY-MM-DD, or any text
 									value? <=> editor_due? \
-							<= Editor_priority_field $mol_labeler
-								title <= priority_label @ \Priority
-								content / <= Editor_priority $mol_switch
-									value? <=> editor_priority? \
-									options <= priority_options *
 							<= Editor_blocked_field $mol_labeler
 								title <= blocked_label @ \Blocked by
 								content / <= Editor_blocked $mol_string
@@ -388,8 +379,4 @@ $trip2gtasks_board $mol_book2
 	signed_out_label @ \Your session has ended, so the site did not save it. Sign in and move the card again.
 	swipe_label @ \Swipe sideways to see all {count} columns.
 	saved_warning_label @ \Saved with a warning
-	priority_none_label @ \None
-	priority_low_label @ \Low
-	priority_medium_label @ \Medium
-	priority_high_label @ \High
 	editor_empty_title_label @ \The title cannot be empty

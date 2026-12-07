@@ -1,6 +1,6 @@
 namespace $ {
 
-	const before: $trip2gtasks_board_facts = { title: 'Ship it', status: 'Planned', owners: ['Leo'], tags: [], due: '2026-12-01', blocked: '', priority: '' }
+	const before: $trip2gtasks_board_facts = { title: 'Ship it', status: 'Planned', owners: ['Leo'], tags: [], due: '2026-12-01', blocked: '' }
 
 	$mol_test({
 		'tags are written as links, and an emptied list removes the key'() {
@@ -31,12 +31,12 @@ namespace $ {
 
 		'changed text fields are set, emptied ones are removed'() {
 			const change = $trip2gtasks_board_edit_meta(
-				{ ...before, blocked: 'waiting', priority: 'low' },
-				{ ...before, title: ' Ship it now ', due: '', blocked: 'still waiting', priority: '' },
+				{ ...before, blocked: 'waiting' },
+				{ ...before, title: ' Ship it now ', due: '', blocked: 'still waiting' },
 				'Done',
 				'2026-11-28',
 			)
-			$mol_assert_equal(change, { set: { title: 'Ship it now', blocked: 'still waiting' }, unset: ['due', 'priority'] })
+			$mol_assert_equal(change, { set: { title: 'Ship it now', blocked: 'still waiting' }, unset: ['due'] })
 		},
 
 		'one owner is written as a string, several as a list, none removes the key'() {

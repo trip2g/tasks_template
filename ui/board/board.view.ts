@@ -8,7 +8,6 @@ namespace $.$$ {
 		owner: string
 		project: string
 		due: string
-		priority?: string
 		order?: string
 		points?: string
 		due_date: boolean
@@ -554,7 +553,6 @@ namespace $.$$ {
 			return [
 				this.Owner_mark(path),
 				...this.tags_of(card).map(name => this.Tag_mark(`${path}\n${name}`)),
-				...card.priority ? [this.Priority_mark(path)] : [],
 				...card.due ? [this.Due_mark(path)] : [],
 				...card.blocked ? [this.Blocked_mark(path)] : [],
 				...card.disposition === 'paused' ? [this.Paused_mark(path)] : [],
@@ -824,30 +822,6 @@ namespace $.$$ {
 			const target = $trip2gtasks_board_done_toggle(card.status, this.finished(), this.board().done_column, this.columns())
 			$mol_wire_async(this).move(path, target)
 			return next
-		}
-
-		override card_priority(path: string) {
-			return (this.card(path).priority ?? '').trim().toLowerCase()
-		}
-
-		override card_priority_title(path: string) {
-			const value = this.card(path).priority ?? ''
-			return this.priority_label_of(value.trim().toLowerCase()) || value
-		}
-
-		override card_priority_tone(path: string) {
-			const value = this.card_priority(path)
-			if (value === 'high') return 'bad'
-			if (value === 'medium') return 'warn'
-			if (value === 'low') return 'ok'
-			return 'neutral'
-		}
-
-		priority_label_of(value: string) {
-			if (value === 'low') return this.priority_low_label()
-			if (value === 'medium') return this.priority_medium_label()
-			if (value === 'high') return this.priority_high_label()
-			return ''
 		}
 
 		override card_owner_hue(path: string) {
@@ -1159,7 +1133,6 @@ namespace $.$$ {
 				tags: this.tags_of(card),
 				due: card.due,
 				blocked: card.blocked,
-				priority: (card.priority ?? '').trim(),
 			}
 
 			this.editor_draft({
@@ -1214,11 +1187,6 @@ namespace $.$$ {
 		override editor_blocked(next?: string) {
 			if (next !== undefined) this.editor_after({ blocked: next })
 			return this.editor_draft()?.after.blocked ?? ''
-		}
-
-		override editor_priority(next?: string) {
-			if (next !== undefined) this.editor_after({ priority: next })
-			return this.editor_draft()?.after.priority.toLowerCase() ?? ''
 		}
 
 		override editor_description(next?: string) {
@@ -1324,18 +1292,6 @@ namespace $.$$ {
 			const known = this.tag_map()
 			const folder = $trip2gtasks_board_tag_folder(this.board().tags.map(tag => tag.path))
 			return tags.filter(name => !known.has(name)).map(name => $trip2gtasks_board_tag_note(folder, name))
-		}
-
-		override priority_options() {
-			const known = [...new Set(this.cards().map(card => (card.priority ?? '').trim().toLowerCase()).filter(Boolean))]
-			const standard = ['low', 'medium', 'high']
-			const extra = known.filter(value => !standard.includes(value))
-			const values = [...standard, ...extra]
-
-			return {
-				'': this.priority_none_label(),
-				...Object.fromEntries(values.map(value => [value, this.priority_label_of(value) || value])),
-			}
 		}
 
 		override editor_can_save() {

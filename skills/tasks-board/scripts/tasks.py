@@ -486,7 +486,7 @@ def main():
 
     clean = sub.add_parser('clean', help='remove keys whose value only says the field is empty')
     clean.add_argument('--placeholder', action='append', required=True, help='a value that means empty, e.g. "не задано"; repeat for each')
-    clean.add_argument('--keys', default='owner,due,blocked,priority,project', help='comma-separated keys to look at')
+    clean.add_argument('--keys', default='owner,due,blocked,project', help='comma-separated keys to look at')
     clean.add_argument('--dry-run', action='store_true', help='count, change nothing')
     clean.set_defaults(run=cmd_clean)
 

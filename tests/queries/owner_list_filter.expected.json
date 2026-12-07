@@ -45,7 +45,6 @@
          "path": "tasks/newsletter/Clean the subscriber list.md",
          "permalink": "/tasks/newsletter/clean_the_subscriber_list",
          "points": "",
-         "priority": "",
          "project": "Newsletter",
          "status": "In review",
          "tags": [ ],
@@ -68,7 +67,6 @@
          "path": "tasks/newsletter/Write the December issue.md",
          "permalink": "/tasks/newsletter/write_the_december_issue",
          "points": "5",
-         "priority": "",
          "project": "Newsletter",
          "status": "Planned",
          "tags": [
@@ -93,7 +91,6 @@
          "path": "tasks/website/Choose a font pair.md",
          "permalink": "/tasks/website/choose_a_font_pair",
          "points": "1",
-         "priority": "",
          "project": "Website",
          "status": "Done",
          "tags": [
@@ -118,7 +115,6 @@
          "path": "tasks/website/Move the blog to the new domain.md",
          "permalink": "/tasks/website/move_the_blog_to_the_new_domain",
          "points": "",
-         "priority": "",
          "project": "Website",
          "status": "Planned",
          "tags": [ ],
@@ -141,7 +137,6 @@
          "path": "tasks/website/Replace the hero photo.md",
          "permalink": "/tasks/website/replace_the_hero_photo",
          "points": "1",
-         "priority": "",
          "project": "Website",
          "status": "Blocked",
          "tags": [
