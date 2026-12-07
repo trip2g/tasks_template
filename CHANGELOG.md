@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - `patches/tasks_share.md` shares every task's frontmatter
   (`share_frontmatter: ['*']`) with readers of the task who ask for it,
