@@ -35,6 +35,48 @@
       ],
       "path": "boards/Website.md",
       "permalink": "/boards/website",
+      "places": {
+         "tasks/website/Collect testimonials.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/website/Draft the pricing page.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "In progress",
+            "unplaced": true
+         },
+         "tasks/website/Fix the contact form on mobile.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Planned",
+            "unplaced": true
+         },
+         "tasks/website/Move the blog to the new domain.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Planned",
+            "unplaced": true
+         },
+         "tasks/website/Replace the hero photo.md": {
+            "board": "boards/Website",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Blocked",
+            "unplaced": true
+         }
+      },
       "title": "Website board",
       "total": 7
    },
@@ -69,6 +111,24 @@
       ],
       "path": "boards/Newsletter.md",
       "permalink": "/boards/newsletter",
+      "places": {
+         "tasks/newsletter/Pick a sending day.md": {
+            "board": "boards/Newsletter",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/newsletter/Write the December issue.md": {
+            "board": "boards/Newsletter",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Planned",
+            "unplaced": true
+         }
+      },
       "title": "Newsletter board",
       "total": 3
    },
@@ -103,6 +163,24 @@
       ],
       "path": "boards/Newsletter (own layout).md",
       "permalink": "/boards/newsletter_own_layout",
+      "places": {
+         "tasks/newsletter/Pick a sending day.md": {
+            "board": "boards/Newsletter (own layout)",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Inbox",
+            "unplaced": true
+         },
+         "tasks/newsletter/Write the December issue.md": {
+            "board": "boards/Newsletter (own layout)",
+            "level": "low",
+            "of": 0,
+            "place": 0,
+            "status": "Planned",
+            "unplaced": true
+         }
+      },
       "title": "Newsletter, own layout",
       "total": 3
    },

@@ -55,6 +55,17 @@ def encode(value, previous):
     return value if plain_safe(value) else json.dumps(value, ensure_ascii=False)
 
 
+NESTED = re.compile(r'\r?\n(?:[ \t]|-(?=[ \t\r\n]))[^\r\n]*')
+
+
+def nested_end(block, start):
+    found = NESTED.match(block, start)
+    while found:
+        start = found.end()
+        found = NESTED.match(block, start)
+    return start
+
+
 def set_field(content, key, value, number=False):
     end = block_end(content)
     if end < 0:
@@ -62,8 +73,9 @@ def set_field(content, key, value, number=False):
     block = content[:end]
     found = line_pattern(key).search(block)
     if found:
-        line = key + ':' + (found.group(1) or ' ') + (value if number else encode(value, found.group(2).strip() or None)) + found.group(3)
-        return block[:found.start()] + line + block[found.end():] + content[end:]
+        line = key + ':' + (found.group(1) or ' ') + (value if number else encode(value, found.group(2).strip() or None))
+        rest = nested_end(block, found.end()) if found.group(2).strip() == '' else found.end()
+        return block[:found.start()] + line + (found.group(3) if rest == found.end() else '') + block[rest:] + content[end:]
     newline = '\r\n' if '\r\n' in block else '\n'
     closing = re.search(r'(---|\.\.\.)[ \t]*(\r?\n)?$', block)
     return block[:closing.start()] + key + ': ' + (value if number else encode(value, None)) + newline + block[closing.start():] + content[end:]
@@ -120,6 +132,67 @@ def matches(meta, flt):
 def columns_of(meta):
     given = meta.get('tasks_columns')
     return [text(c) for c in given] if isinstance(given, list) and given else DEFAULT_COLUMNS
+
+
+def done_of(meta):
+    given = meta.get('done')
+    return [text(c) for c in given] if isinstance(given, list) and given else [columns_of(meta)[-1]]
+
+
+def board_key(path):
+    return path[:-3] if path.endswith('.md') else path
+
+
+def order_on(meta, key):
+    order = meta.get('order')
+    place = order.get(key) if isinstance(order, dict) else order
+    return place if isinstance(place, (int, float)) and not isinstance(place, bool) else None
+
+
+def level_of(place, of):
+    if place - 1 < of / 3:
+        return 'high'
+    if place - 1 >= 2 * of / 3:
+        return 'low'
+    return 'medium'
+
+
+def default_boards(notes):
+    return [(p, m) for p, _, m in notes if text(m.get('layout')) == 'tasks' and text(m.get('tasks_query')) in ('', DEFAULT_QUERY) and isinstance(m.get('tasks_filter', {}), dict)]
+
+
+def rank(path, meta, key, day):
+    due = text(meta.get('due'))
+    overdue = bool(DATE.match(due)) and due < day
+    return (order_on(meta, key), 0 if overdue else 1, due if DATE.match(due) else '9999', text(meta.get('title')) or pathlib.Path(path).stem)
+
+
+def column_of(notes, key, board, status, day):
+    here = [(p, m) for p, _, m in notes if text(m.get('type')) == 'task' and text(m.get('disposition')) != 'cancelled'
+            and matches(m, board.get('tasks_filter', {})) and text(m.get('status')) == status]
+    placed = sorted([(p, m) for p, m in here if order_on(m, key) is not None], key=lambda item: rank(*item, key, day))
+    return placed, [(p, m) for p, m in here if order_on(m, key) is None]
+
+
+def places(notes, day):
+    found = {}
+    for board, meta in default_boards(notes):
+        for status in columns_of(meta):
+            if status in done_of(meta):
+                continue
+            placed, unplaced = column_of(notes, board_key(board), meta, status, day)
+            for index, (path, _) in enumerate(placed):
+                found.setdefault(path, []).append({'board': board_key(board), 'status': status, 'place': index + 1, 'of': len(placed), 'level': level_of(index + 1, len(placed)), 'unplaced': False})
+            for path, _ in unplaced:
+                found.setdefault(path, []).append({'board': board_key(board), 'status': status, 'place': 0, 'of': len(placed), 'level': 'low', 'unplaced': True})
+    return found
+
+
+def place_text(place):
+    name = place['board'].rsplit('/', 1)[-1]
+    if place['unplaced']:
+        return f'{name}: low (not placed)'
+    return f'{name}: {place["level"]} ({place["place"]} of {place["of"]})'
 
 
 def boards_of(vault, meta):
@@ -320,6 +393,47 @@ def cmd_board(args):
     print(note.relative_to(args.vault).as_posix())
 
 
+def cmd_move(args):
+    sync(args)
+    notes = list(vault_notes(args.vault))
+    key = board_key(args.board)
+    boards = {board_key(p): m for p, m in default_boards(notes)}
+    if key not in boards:
+        raise SystemExit(f'no board at {key}.md')
+    meta = next((m for p, _, m in notes if p == args.path), None)
+    if meta is None:
+        raise SystemExit(f'no task at {args.path}')
+    if not matches(meta, boards[key].get('tasks_filter', {})):
+        raise SystemExit(f'{args.path} is not on {key}')
+    status = text(meta.get('status'))
+    placed, _ = column_of(notes, key, boards[key], status, today(args))
+    line = [p for p, _ in placed if p != args.path]
+    if args.before:
+        if args.before not in line:
+            raise SystemExit(f'{args.before} has no place in "{status}" on {key}; pick a placed task of that column, or --top or --bottom')
+        line.insert(line.index(args.before), args.path)
+    elif args.top:
+        line.insert(0, args.path)
+    else:
+        line.append(args.path)
+    metas = {p: m for p, _, m in notes}
+    standing = places(notes, today(args))
+    for index, path in enumerate(line):
+        place = (index + 1) * 10
+        if path != args.path and order_on(metas[path], key) == place:
+            continue
+        order = metas[path].get('order')
+        legacy = order_on(metas[path], key) if not isinstance(order, dict) else None
+        given = dict(order) if isinstance(order, dict) else {}
+        if legacy is not None:
+            given = {p['board']: legacy for p in standing.get(path, []) if not p['unplaced']}
+        given[key] = place
+        note = args.vault / path
+        note.write_text(set_field(note.read_text(), 'order', json.dumps(given, ensure_ascii=False), number=True))
+    sync(args)
+    print(f'{args.path}: {line.index(args.path) + 1} of {len(line)} in "{status}" on {key}')
+
+
 def cmd_clean(args):
     sync(args)
     keys = [k.strip() for k in args.keys.split(',') if k.strip()]
@@ -349,7 +463,7 @@ def cmd_clean(args):
 
 def lint(vault, day):
     notes = list(vault_notes(vault))
-    boards = [(p, m) for p, _, m in notes if text(m.get('layout')) == 'tasks' and text(m.get('tasks_query')) in ('', DEFAULT_QUERY)]
+    boards = default_boards(notes)
     findings = []
     for path, _, meta in notes:
         if text(meta.get('type')) != 'task':
@@ -357,7 +471,7 @@ def lint(vault, day):
         if text(meta.get('disposition')) in ('completed', 'cancelled'):
             continue
         status = text(meta.get('status'))
-        mine = [(p, m) for p, m in boards if isinstance(m.get('tasks_filter', {}), dict) and matches(meta, m.get('tasks_filter', {}))]
+        mine = [(p, m) for p, m in boards if matches(meta, m.get('tasks_filter', {}))]
         done = {columns_of(m)[-1] for _, m in mine} or {DEFAULT_COLUMNS[-1]}
         problems = []
         if not mine:
@@ -378,6 +492,9 @@ def lint(vault, day):
                 problems.append(f'overdue since {due}')
             if text(meta.get('blocked')):
                 problems.append('blocked: ' + text(meta.get('blocked')))
+        for board, m in mine:
+            if status in columns_of(m) and status not in done_of(m) and order_on(meta, board_key(board)) is None:
+                problems.append(f'no priority on {board_key(board)}: place it with tasks.py move')
         if problems:
             findings.append({'path': path, 'title': text(meta.get('title')) or pathlib.Path(path).stem, 'owner': text(meta.get('owner')), 'problems': problems})
     return findings
@@ -400,8 +517,10 @@ def cmd_lint(args):
         print(f'- [[{item["path"][:-3]}|{item["title"]}]] ({owner}): ' + '; '.join(item['problems']))
 
 
-def current_tasks(vault, project):
-    for path, _, meta in vault_notes(vault):
+def current_tasks(vault, project, day):
+    notes = list(vault_notes(vault))
+    found = places(notes, day)
+    for path, _, meta in notes:
         if text(meta.get('type')) != 'task':
             continue
         if text(meta.get('disposition')) == 'cancelled':
@@ -417,12 +536,13 @@ def current_tasks(vault, project):
             'due': text(meta.get('due')),
             'done': text(meta.get('done')),
             'blocked': text(meta.get('blocked')),
+            'boards': found.get(path, []),
         }
 
 
 def cmd_list(args):
     sync(args)
-    tasks = list(current_tasks(args.vault, args.project))
+    tasks = list(current_tasks(args.vault, args.project, today(args)))
     if args.json:
         print(json.dumps(tasks, ensure_ascii=False, indent=1))
         return
@@ -437,6 +557,7 @@ def cmd_list(args):
             details.append('done ' + task['done'])
         if task['blocked']:
             details.append('blocked: ' + task['blocked'])
+        details += [place_text(place) for place in task['boards']]
         print(f'- [[{task["path"][:-3]}|{task["title"]}]] ({task["project"] or "no project"}): ' + '; '.join(details))
 
 
@@ -483,6 +604,15 @@ def main():
     board.add_argument('--title')
     board.add_argument('--columns', help='comma-separated statuses, the last one is done')
     board.set_defaults(run=cmd_board)
+
+    move = sub.add_parser('move', help='set the priority of a task on one board: its place in its column there')
+    move.add_argument('path', help='vault path, e.g. tasks/Website/Fix the form.md')
+    move.add_argument('--board', required=True, help='the board note, e.g. boards/Website')
+    where = move.add_mutually_exclusive_group(required=True)
+    where.add_argument('--top', action='store_true', help='first in its column')
+    where.add_argument('--bottom', action='store_true', help='last among the placed cards of its column')
+    where.add_argument('--before', help='vault path of a placed task of the same column to stand before')
+    move.set_defaults(run=cmd_move)
 
     clean = sub.add_parser('clean', help='remove keys whose value only says the field is empty')
     clean.add_argument('--placeholder', action='append', required=True, help='a value that means empty, e.g. "не задано"; repeat for each')

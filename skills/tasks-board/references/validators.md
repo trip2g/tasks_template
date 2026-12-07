@@ -17,6 +17,7 @@ its check off. Fill them with `scripts/task-validator-lists`.
 | `owner "X" is not in the list of people` | a typo, or a new person: add them to the list (warning) |
 | `status "Blocked" needs a reason in blocked` | write what the task waits for in `blocked` |
 | `blocked must be text` | write the reason as text |
+| `order is the place in the column` | `order` is a number or a map of board paths to numbers; drag the card, or run `tasks.py move` (warning) |
 | `the boards disagreed on the status: A / B` | ask the owner which is true, set `status`, remove `status_conflict` |
 | `done must be a list of statuses` (board) | `done: [Done]`, not `done: Done` |
 | `done "X" is not one of tasks_columns` (board) | the name must match a column exactly |

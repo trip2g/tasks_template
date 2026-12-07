@@ -12,8 +12,9 @@ changes one line in the task note.
   the task in a window over the board, with its status and the note's text,
   and puts `?task=` in the address, so Back closes it and the link opens it;
   dragging a card sets its `status`, and
-  dropping it on another card puts it before that card (`order`). A checkbox
-  marks a card done, a pencil opens a modal that edits the note, and a column
+  dropping it on another card puts it before that card (`order`, kept per
+  board). Down the card's left edge are a checkbox that marks it done, its
+  number in the column, and «!» when it has no place on this board yet, a pencil opens a modal that edits the note, and a column
   has an add button. A card shows its estimate in points as bars, a click on
   them picks another value; a column head sums the points, and the header
   shows the board's velocity. Changes need an admin session; a guest sees the
@@ -65,7 +66,7 @@ disposition: active
 | Field | Meaning |
 |---|---|
 | `status` | the column the card is in, written exactly as the board names it |
-| `order` | a number; cards of a column with one stand in that order, before the cards without |
+| `order` | the place in the column per board: `{"boards/Website": 20, "boards/All tasks": 70}`, keyed by the board note's path without `.md`; a plain number is the place on every board with no key of its own |
 | `owner` | who does it; absent shows «No owner» |
 | `due` | `YYYY-MM-DD`; any other text is shown as is and is never overdue |
 | `project` | what the example boards filter by; any field can be filtered on |
@@ -79,10 +80,24 @@ there is nothing to say; do not write a placeholder such as «not assigned».
 The template reads an absent key, an empty string and `null` alike.
 `tasks.py clean` removes placeholders a vault already has.
 
-**Priority is the position in the column.** A card higher in its column
-matters more: `order`, lower first, and dragging a card writes it. There is
-no `priority` field; a note that still has one keeps it, and the board
-ignores it.
+**Priority is the position in the column, on each board.** A card higher in
+its column matters more: `order`, lower first. A task on two boards has a
+place on each, so dragging on one board writes that board's key only and
+renumbers the placed cards of that column there; the other boards keep
+theirs. A board renamed or moved loses its keys, and its cards start again
+unplaced. There is no `priority` field; a note that still has one keeps it,
+and the board ignores it.
+
+A card with no place on the board (no key for it and no plain number) stands
+at the top of its column, newest first, with «!»: drag it to decide. Its
+number is its place as shown, so «the first four» are the four on top; in
+every count it is the lowest priority. Columns in the board's `done` show no
+numbers.
+
+The task window lists the task's level on every board that shows it, by
+thirds of the placed cards of its column: «Website: high (2 of 12)», or
+«Website: low (not placed)». `[[boards_index]]` computes it, in each board's
+`places`.
 
 A card is overdue when `due` is a date before today, its status is not the
 done column, and it is neither `completed` nor `cancelled`.

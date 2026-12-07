@@ -2,6 +2,9 @@
 title: "Fix the login loop on Android 12"
 type: task
 project: "Mobile app"
+order:
+  boards/Mobile: 10
+  boards/Mobile triage: 20
 status: "In progress"
 points: 2
 priority: high

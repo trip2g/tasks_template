@@ -51,5 +51,11 @@ local conflict = values(std.get(meta, 'status_conflict', null));
   if std.objectHas(meta, 'blocked') && meta.blocked != null && !std.isString(meta.blocked)
   then [{level: 'error', msg: 'blocked must be text: the reason the task cannot move'}]
   else []
+) + (
+  local order = std.get(meta, 'order', null);
+  local placed = std.isNumber(order) || (std.isObject(order) && std.all([std.isNumber(order[k]) for k in std.objectFields(order)]));
+  if order != null && !placed
+  then [{level: 'warning', msg: 'order is the place in the column: a number, or one per board such as {"boards/Website": 20}; drag the card to set it'}]
+  else []
 )
 ```

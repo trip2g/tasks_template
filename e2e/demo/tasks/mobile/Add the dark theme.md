@@ -2,6 +2,9 @@
 title: "Add the dark theme"
 type: task
 project: "Mobile app"
+order:
+  boards/Mobile: 20
+  boards/Mobile triage: 10
 status: "Planned"
 points: 3
 owner: "Elena"

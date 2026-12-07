@@ -60,5 +60,13 @@
 	"$trip2gtasks_board_tag_name_bad_label": "В имени тега нельзя / \\ [ ] | # ^",
 	"$trip2gtasks_board_tag_edit_hint": "Написать, что значит этот тег",
 	"$trip2gtasks_board_tag_about_empty": "Описания пока нет: карандаш – написать, что значит этот тег.",
-	"$trip2gtasks_board_tag_text_hint": "Что значит тег и когда его ставить"
+	"$trip2gtasks_board_tag_text_hint": "Что значит тег и когда его ставить",
+	"$trip2gtasks_board_place_hint": "Место в колонке",
+	"$trip2gtasks_board_unplaced_hint": "Перетащите, чтобы определить приоритет",
+	"$trip2gtasks_board_levels_label": "Приоритет на досках",
+	"$trip2gtasks_board_level_line_label": "{board}: {level} ({place} из {of})",
+	"$trip2gtasks_board_unplaced_line_label": "{board}: {level} (не разобрано)",
+	"$trip2gtasks_board_level_high_label": "высокий",
+	"$trip2gtasks_board_level_medium_label": "средний",
+	"$trip2gtasks_board_level_low_label": "низкий"
 }

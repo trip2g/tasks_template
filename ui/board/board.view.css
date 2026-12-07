@@ -174,8 +174,14 @@
 	flex: 0 0 auto;
 }
 
-[trip2gtasks_board_task_move_field] {
+[trip2gtasks_board_task_move_field],
+[trip2gtasks_board_task_levels] {
 	flex: 0 0 auto;
+}
+
+[trip2gtasks_board_task_levels_field] > [mol_labeler_content] {
+	flex-direction: column;
+	align-items: flex-start;
 }
 
 [trip2gtasks_board_task_content] {
@@ -280,9 +286,43 @@
 	gap: var(--mol_gap_space);
 }
 
+[trip2gtasks_board_card_side] {
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: center;
+}
+
 [trip2gtasks_board_card_check] {
 	flex: 0 0 auto;
 	margin-top: -.125rem;
+}
+
+[trip2gtasks_board_card_place] {
+	font-size: .75rem;
+	line-height: 1;
+	color: var(--airkit_shade);
+	font-variant-numeric: tabular-nums;
+}
+
+[trip2gtasks_board_card_unplaced] {
+	margin-top: .25rem;
+}
+
+[trip2gtasks_board_card_unplaced_mark] {
+	min-width: 1rem;
+	justify-content: center;
+	font-size: .75rem;
+	font-weight: 700;
+	line-height: 1rem;
+	border-radius: 50%;
+	color: var(--airkit_card);
+	background: var(--airkit_warn);
+	cursor: help;
+}
+
+[trip2gtasks_board_card_unplaced_hint] {
+	padding: var(--mol_gap_text);
+	white-space: nowrap;
 }
 
 [trip2gtasks_board_card_edit] {

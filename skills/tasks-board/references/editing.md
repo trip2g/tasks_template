@@ -17,5 +17,6 @@ stays.
 
 A board drawn by a layout of your own writes the same keys when it follows
 this data model: `status` and `done` for a move, `points` for an estimate,
-`order` for a position in a column, `disposition: cancelled` instead of
+`order` for a position in a column (a map keyed by the board's path without
+`.md`, written only for the board where the card was dropped), `disposition: cancelled` instead of
 deleting the note, and only the changed keys from an edit form.
