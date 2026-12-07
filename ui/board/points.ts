@@ -13,6 +13,15 @@ namespace $ {
 		return meta.points !== null && meta.points !== false
 	}
 
+	export function $trip2gtasks_board_done_split<Card>(cards: Card[], finished_on: (card: Card) => string, today: string, days: number, limit: number) {
+		const dated = (card: Card) => {
+			const date = finished_on(card)
+			return Boolean(date) && $trip2gtasks_env_days_between(date, today) <= days
+		}
+		const newest = cards.filter(dated).sort((a, b) => finished_on(b).localeCompare(finished_on(a))).slice(0, limit)
+		return { recent: cards.filter(card => newest.includes(card)), older: cards.filter(card => !newest.includes(card)) }
+	}
+
 	export function $trip2gtasks_board_points_value(raw: string | undefined): number | null {
 		const text = (raw ?? '').trim()
 		if (!/^\d+(\.\d+)?$/.test(text)) return null
@@ -74,7 +83,7 @@ namespace $ {
 		}
 
 		const recent = sums.slice(0, input.window)
-		const velocity = Math.floor(recent.reduce((a, b) => a + b, 0) / input.window)
+		const velocity = Math.round(recent.reduce((a, b) => a + b, 0) / input.window * 100) / 100
 
 		const iterations = sums.slice(0, input.history).map((points, index) => ({
 			start: date_of((current - index - 1) * input.days),

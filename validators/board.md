@@ -37,7 +37,7 @@ local isCount(v) = std.isNumber(v) && v >= 1 && std.floor(v) == v;
   else []
 ) + std.flattenArrays([
   if std.objectHas(meta, k) && !isCount(meta[k]) then [{level: 'error', msg: k + ' must be a whole number of 1 or more'}] else []
-  for k in ['iteration_days', 'velocity_iterations']
+  for k in ['iteration_days', 'velocity_iterations', 'tasks_done_limit']
 ]) + (
   if metrics == null then []
   else if !std.isArray(metrics) then [{level: 'error', msg: 'metrics must be a list of {label, flag}'}]

@@ -8,6 +8,7 @@ owner: "Elena"
 due: 2027-01-15
 disposition: active
 free: true
+task_tags: ["[[Design]]"]
 ---
 # Add the dark theme
 

@@ -17,6 +17,14 @@ namespace $.$$ {
 		disposition: string
 		done: string
 		flags?: Record<string, boolean>
+		tags?: string[]
+	}
+
+	export type $trip2gtasks_board_tag = {
+		name: string
+		path: string
+		permalink: string
+		color: string
 	}
 
 	export type $trip2gtasks_board_data = {
@@ -24,6 +32,7 @@ namespace $.$$ {
 		columns: string[]
 		done_column: string
 		tasks: $trip2gtasks_board_card[]
+		tags: $trip2gtasks_board_tag[]
 	}
 
 	type Move = { from: string, to: string }
@@ -41,6 +50,7 @@ namespace $.$$ {
 		before: $trip2gtasks_board_facts
 		after: $trip2gtasks_board_facts
 		owner_new: string
+		tag_new: string
 		busy: boolean
 		error: string
 	}
@@ -78,6 +88,11 @@ namespace $.$$ {
 		done_days() {
 			const days = Number(this.meta().tasks_done_days ?? 14)
 			return Number.isFinite(days) && days >= 0 ? days : 14
+		}
+
+		done_limit() {
+			const limit = Number(this.meta().tasks_done_limit ?? 5)
+			return Number.isInteger(limit) && limit >= 0 ? limit : 5
 		}
 
 		today() {
@@ -121,6 +136,7 @@ namespace $.$$ {
 				columns,
 				done_column: data.done_column ?? columns[columns.length - 1] ?? '',
 				tasks: Array.isArray(data.tasks) ? data.tasks : [],
+				tags: Array.isArray(data.tags) ? data.tags : [],
 			}
 		}
 
@@ -158,6 +174,7 @@ namespace $.$$ {
 
 			return [
 				this.Metrics(),
+				...this.tag_known(this.tag_filter()) ? [this.Tag_about()] : [],
 				...this.notice() ? [this.Problem()] : [],
 				...this.editable() ? [] : [this.Signin()],
 				this.Swipe_hint(),
@@ -218,10 +235,14 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		owner_value(next?: string) {
+			return next ?? $trip2gtasks_board_owner_from($trip2gtasks_env_search())
+		}
+
 		override owner_filter(next?: string) {
-			if (next === undefined) return $trip2gtasks_board_owner_from($trip2gtasks_env_search())
-			if (next !== nobody) $trip2gtasks_env_replace_search($trip2gtasks_board_owner_search($trip2gtasks_env_search(), next))
-			return next
+			if (next === undefined) return this.owner_value()
+			$trip2gtasks_env_push_search($trip2gtasks_board_owner_search($trip2gtasks_env_search(), next === nobody ? '' : next), '')
+			return this.owner_value(next)
 		}
 
 		owners_of(card: $trip2gtasks_board_card) {
@@ -237,16 +258,146 @@ namespace $.$$ {
 		}
 
 		@$mol_mem
+		tag_value(next?: string) {
+			return next ?? $trip2gtasks_board_param_from($trip2gtasks_env_search(), 'tag')
+		}
+
+		override tag_filter(next?: string) {
+			if (next === undefined) return this.tag_value()
+			$trip2gtasks_env_push_search($trip2gtasks_board_param_search($trip2gtasks_env_search(), 'tag', next), '')
+			return this.tag_value(next)
+		}
+
+		tags_of(card: $trip2gtasks_board_card) {
+			return card.tags ?? []
+		}
+
+		@$mol_mem
+		tag_map() {
+			return new Map(this.board().tags.map(tag => [tag.name, tag]))
+		}
+
+		tag_known(name: string) {
+			return Boolean(name) && this.tag_map().has(name)
+		}
+
+		@$mol_mem
+		tag_names() {
+			return [...new Set([...this.board().tags.map(tag => tag.name), ...this.cards().flatMap(card => this.tags_of(card))])].sort()
+		}
+
+		override tag_options() {
+			return { '': this.all_tags_label(), ...Object.fromEntries(this.tag_names().map(name => [name, name])) }
+		}
+
+		override tag_clear() {
+			this.tag_draft(null)
+			this.tag_filter('')
+			return null
+		}
+
+		override tag_about_title() {
+			return this.tag_about_label().replace('{tag}', this.tag_filter())
+		}
+
+		@$mol_mem
+		override tag_about_html() {
+			const tag = this.tag_map().get(this.tag_filter())
+			if (!tag) return ''
+			return $trip2gtasks_board_note({ input: { path: tag.permalink, referer: '' } }).note?.html ?? ''
+		}
+
+		@$mol_mem
+		tag_draft(next?: { path: string, hash: string, head: string, text: string } | null) {
+			return next ?? null
+		}
+
+		override tag_about_sub() {
+			const draft = this.tag_draft()
+			if (draft) return [this.Tag_about_head(), this.Tag_about_text(), this.Tag_about_actions()]
+			return [this.Tag_about_head(), this.tag_about_html().trim() ? this.Tag_about_note() : this.Tag_about_empty()]
+		}
+
+		override tag_edit_start() {
+			const tag = this.tag_map().get(this.tag_filter())
+			if (!tag) return null
+			$mol_wire_async(this).tag_edit_open(tag.path)
+			return null
+		}
+
+		tag_edit_open(path: string) {
+			const note = $trip2gtasks_board_read({ paths: [path] }, { revalidate: false }).notePaths[0]
+			if (!note) return
+			const { head, body } = $trip2gtasks_frontmatter_split(note.content)
+			this.tag_draft({ path, hash: note.latestContentHash, head, text: body.replace(/^\r?\n+/, '') })
+			this.Tag_about_text().focused(true)
+		}
+
+		override tag_draft_text(next?: string) {
+			const draft = this.tag_draft()
+			if (next !== undefined && draft) this.tag_draft({ ...draft, text: next })
+			return this.tag_draft()?.text ?? ''
+		}
+
+		override tag_edit_cancel() {
+			this.tag_draft(null)
+			return null
+		}
+
+		override tag_edit_save() {
+			$mol_wire_async(this).tag_edit_commit()
+			return null
+		}
+
+		tag_edit_commit() {
+			const draft = this.tag_draft()
+			if (!draft) return
+			const text = draft.text.endsWith('\n') || !draft.text ? draft.text : draft.text + '\n'
+			try {
+				const upsert = { path: draft.path, content: draft.head + text, expectedHash: draft.hash }
+				this.apply(draft.path, { upsert })
+				this.tag_draft(null)
+			} catch (error) {
+				if ($mol_promise_like(error)) $mol_fail_hidden(error)
+				if (error instanceof $trip2gtasks_gql_error) return this.signed_out()
+				this.notice({ title: this.refused_label(), text: (error as Error).message, tone: 'bad' })
+			}
+		}
+
+		tag_key_of(key: string) {
+			const [path, name] = key.split('\n')
+			return { path, name }
+		}
+
+		override tag_mark_title(key: string) {
+			return this.tag_key_of(key).name
+		}
+
+		override tag_mark_hue(key: string) {
+			const { name } = this.tag_key_of(key)
+			return String($trip2gtasks_board_tag_hue(name, this.tag_map().get(name)?.color ?? '', hue_buckets))
+		}
+
+		override tag_pick(key: string, event?: Event) {
+			event?.stopPropagation()
+			const { name } = this.tag_key_of(key)
+			this.tag_filter(this.tag_filter() === name ? '' : name)
+			return null
+		}
+
+		@$mol_mem
 		visible() {
 			const query = this.search().trim().toLowerCase()
 			const owner = this.owner_filter()
+			const tag = this.tag_filter()
 
 			return this.cards().filter(card => {
 				if (card.disposition === 'cancelled') return false
 				if (owner === nobody && card.owner) return false
 				if (owner && owner !== nobody && !this.owners_of(card).includes(owner)) return false
+				if (tag && !this.tags_of(card).includes(tag)) return false
 				if (!query) return true
-				const haystack = [card.title, card.owner, card.project, card.blocked, card.status].join('\n').toLowerCase()
+				const haystack = [card.title, card.owner, card.project, card.blocked, card.status, ...this.tags_of(card)].join('\n').toLowerCase()
 				return haystack.includes(query)
 			})
 		}
@@ -358,14 +509,7 @@ namespace $.$$ {
 			const cards = this.column_cards(key)
 			if (key !== this.board().done_column) return { recent: cards, older: [] as typeof cards }
 
-			const today = this.board().today
-			const limit = this.done_days()
-			const old = (card: $trip2gtasks_board_card) => {
-				const date = this.finished_on(card)
-				return !date || $trip2gtasks_env_days_between(date, today) > limit
-			}
-
-			return { recent: cards.filter(card => !old(card)), older: cards.filter(old) }
+			return $trip2gtasks_board_done_split(cards, card => this.finished_on(card), this.board().today, this.done_days(), this.done_limit())
 		}
 
 		override column_points(key: string) {
@@ -409,6 +553,7 @@ namespace $.$$ {
 			const card = this.card(path)
 			return [
 				this.Owner_mark(path),
+				...this.tags_of(card).map(name => this.Tag_mark(`${path}\n${name}`)),
 				...card.priority ? [this.Priority_mark(path)] : [],
 				...card.due ? [this.Due_mark(path)] : [],
 				...card.blocked ? [this.Blocked_mark(path)] : [],
@@ -472,7 +617,12 @@ namespace $.$$ {
 		}
 
 		override board_tools() {
-			return [...this.points_enabled() ? [this.Velocity()] : [], this.Owner(), this.Search()]
+			return [
+				...this.points_enabled() ? [this.Velocity()] : [],
+				...this.tag_names().length ? [this.Tag()] : [],
+				this.Owner(),
+				this.Search(),
+			]
 		}
 
 		override column_head_sub(key: string) {
@@ -734,7 +884,7 @@ namespace $.$$ {
 		override board_pages() {
 			return [
 				this.Board_page(),
-				...this.task_showing() ? [this.Task()] : [],
+				...this.task_showing() && !this.editor_draft() ? [this.Task()] : [],
 				...this.editor_draft() ? [this.Editor()] : [],
 			]
 		}
@@ -753,7 +903,10 @@ namespace $.$$ {
 		history_watch() {
 			new this.$.$mol_after_tick(() => this.editor_follow())
 			return $trip2gtasks_env_on_history(() => {
-				this.location_search($trip2gtasks_env_search())
+				const search = $trip2gtasks_env_search()
+				this.location_search(search)
+				this.owner_value($trip2gtasks_board_owner_from(search))
+				this.tag_value($trip2gtasks_board_param_from(search, 'tag'))
 				this.editor_follow()
 			})
 		}
@@ -1002,6 +1155,7 @@ namespace $.$$ {
 				title: card.title,
 				status: card.status,
 				owners: this.owners_of(card),
+				tags: this.tags_of(card),
 				due: card.due,
 				blocked: card.blocked,
 				priority: (card.priority ?? '').trim(),
@@ -1016,6 +1170,7 @@ namespace $.$$ {
 				before: facts,
 				after: { ...facts },
 				owner_new: '',
+				tag_new: '',
 				busy: false,
 				error: '',
 			})
@@ -1025,7 +1180,14 @@ namespace $.$$ {
 		}
 
 		override editor_heading() {
-			return this.editor_draft()?.before.title ?? ''
+			const draft = this.editor_draft()
+			return draft?.after.title.trim() || draft?.before.title || ''
+		}
+
+		override field_select(event?: FocusEvent) {
+			const input = event?.target as HTMLInputElement | null
+			input?.select?.()
+			return null
 		}
 
 		override editor_uri() {
@@ -1106,6 +1268,58 @@ namespace $.$$ {
 			return next
 		}
 
+		override editor_tag_new(next?: string) {
+			if (next !== undefined) this.editor_patch({ tag_new: next })
+			return this.editor_draft()?.tag_new ?? ''
+		}
+
+		override editor_tag_add() {
+			const draft = this.editor_draft()
+			const name = draft?.tag_new.trim()
+			if (!draft || !name) return null
+			if (!$trip2gtasks_board_tag_name_ok(name)) {
+				this.editor_patch({ error: this.tag_name_bad_label() })
+				return null
+			}
+
+			const tags = draft.after.tags.includes(name) ? draft.after.tags : [...draft.after.tags, name]
+			this.editor_patch({ after: { ...draft.after, tags }, tag_new: '', error: '' })
+			return null
+		}
+
+		@$mol_mem
+		editor_tag_names() {
+			const draft = this.editor_draft()
+			if (!draft) return []
+			return [...new Set([...this.tag_names(), ...draft.before.tags, ...draft.after.tags])].sort()
+		}
+
+		override editor_tag_views() {
+			return this.editor_tag_names().map(name => this.Editor_tag_check(name))
+		}
+
+		override editor_tag_name(name: string) {
+			return name
+		}
+
+		override editor_tag_on(name: string, next?: boolean) {
+			const draft = this.editor_draft()
+			if (!draft) return false
+
+			const on = draft.after.tags.includes(name)
+			if (next === undefined || next === on) return on
+
+			const tags = next ? [...draft.after.tags, name] : draft.after.tags.filter(tag => tag !== name)
+			this.editor_after({ tags })
+			return next
+		}
+
+		new_tag_notes(tags: string[]) {
+			const known = this.tag_map()
+			const folder = $trip2gtasks_board_tag_folder(this.board().tags.map(tag => tag.path))
+			return tags.filter(name => !known.has(name)).map(name => $trip2gtasks_board_tag_note(folder, name))
+		}
+
 		override priority_options() {
 			const known = [...new Set(this.cards().map(card => (card.priority ?? '').trim().toLowerCase()).filter(Boolean))]
 			const standard = ['low', 'medium', 'high']
@@ -1164,6 +1378,10 @@ namespace $.$$ {
 					const upsert = { path: draft.path, content: draft.head + text, expectedHash: hash }
 					if (!this.apply(draft.path, { upsert })) return this.editor_close()
 					hash = undefined
+				}
+
+				for (const upsert of this.new_tag_notes(draft.after.tags)) {
+					if (!this.apply(upsert.path, { upsert })) return this.editor_close()
 				}
 
 				if (!$trip2gtasks_board_edit_empty(change)) {

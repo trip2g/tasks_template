@@ -9,6 +9,8 @@ Today is the site's date, `now.date`; a page may pass `today` (`YYYY-MM-DD`) for
 
 Params: `filter` (frontmatter key → value or list of values; a list in the task matches when any of its values does), `columns` (status names, left to right; the last one is the done column), `done` (the statuses that count as finished; the last column when absent).
 
+A card's `tags` are the names its `task_tags` links point at (`"[[Design]]"` → `Design`); `tags` at the top lists every note with `type: task-tag`, so the board can colour them, filter by them and offer them in the edit window.
+
 Each card carries `flags`, which the board header counts over the cards on screen. A new flag is one more line in `flags(n)`; a board shows it by naming it in its `metrics`.
 
 ```jsonnet
@@ -33,6 +35,23 @@ local matches(n) = std.all([
   std.length([h for h in have if std.member(want, h)]) > 0
   for k in std.objectFields(filter)
 ]);
+
+local basename(path) =
+  local parts = std.split(path, '/');
+  local last = parts[std.length(parts) - 1];
+  if std.endsWith(last, '.md') then std.substr(last, 0, std.length(last) - 3) else last;
+local linkName(v) =
+  local raw = std.stripChars(text(v), ' ');
+  local inner = if std.startsWith(raw, '[[') && std.endsWith(raw, ']]') then std.substr(raw, 2, std.length(raw) - 4) else raw;
+  local target = std.split(std.split(inner, '|')[0], '#')[0];
+  basename(target);
+local tagsOf(n) = [t for t in [linkName(v) for v in values(std.get(n.meta, 'task_tags', null))] if t != ''];
+local tag(n) = {
+  name: basename(n.path),
+  path: n.path,
+  permalink: n.permalink,
+  color: field(n, 'color'),
+};
 
 local flags(n) =
   local status = field(n, 'status');
@@ -61,6 +80,7 @@ local card(n) =
     priority: field(n, 'priority'),
     order: field(n, 'order'),
     points: field(n, 'points'),
+    tags: tagsOf(n),
     disposition: if field(n, 'disposition') == '' then 'active' else field(n, 'disposition'),
     done: field(n, 'done'),
     flags: flags(n),
@@ -71,5 +91,6 @@ local card(n) =
   columns: columns,
   done_column: doneColumn,
   tasks: [card(n) for n in notes if field(n, 'type') == 'task' && matches(n)],
+  tags: std.sort([tag(n) for n in notes if field(n, 'type') == 'task-tag'], function(t) t.name),
 }
 ```

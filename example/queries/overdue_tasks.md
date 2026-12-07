@@ -25,6 +25,17 @@ local matches(n) = std.all([
   for k in std.objectFields(filter)
 ]);
 
+local basename(path) =
+  local parts = std.split(path, '/');
+  local last = parts[std.length(parts) - 1];
+  if std.endsWith(last, '.md') then std.substr(last, 0, std.length(last) - 3) else last;
+local linkName(v) =
+  local raw = std.stripChars(text(v), ' ');
+  local inner = if std.startsWith(raw, '[[') && std.endsWith(raw, ']]') then std.substr(raw, 2, std.length(raw) - 4) else raw;
+  basename(std.split(std.split(inner, '|')[0], '#')[0]);
+local list(v) = if v == null then [] else if std.isArray(v) then v else [v];
+local tagsOf(n) = [t for t in [linkName(v) for v in list(std.get(n.meta, 'task_tags', null))] if t != ''];
+
 local card(n) =
   local status = field(n, 'status');
   local due = field(n, 'due');
@@ -41,6 +52,7 @@ local card(n) =
     blocked: field(n, 'blocked'),
     disposition: if field(n, 'disposition') == '' then 'active' else field(n, 'disposition'),
     done: field(n, 'done'),
+    tags: tagsOf(n),
     flags: {
       active: !closed(n) && status != doneColumn,
       overdue: isDate(due) && today != '' && due < today && status != doneColumn && !closed(n),
@@ -53,5 +65,6 @@ local card(n) =
   columns: columns,
   done_column: doneColumn,
   tasks: [c for c in [card(n) for n in notes if field(n, 'type') == 'task' && matches(n)] if c.overdue],
+  tags: std.sort([{ name: basename(n.path), path: n.path, permalink: n.permalink, color: field(n, 'color') } for n in notes if field(n, 'type') == 'task-tag'], function(t) t.name),
 }
 ```

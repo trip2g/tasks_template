@@ -26,6 +26,7 @@ script over the files: each of those can be minutes or hours old.
 | How do I make a board, a person's board, the page of all boards? | `references/boards.md` |
 | Where do the numbers above the columns come from; how do I add one? | `references/metrics.md` |
 | How big is a task, what is the velocity, how do I estimate a task? | `references/points.md` |
+| How do I tag a task, add a tag, say what a tag means? | `references/tags.md` |
 | A note shows a validator warning. What does it mean? | `references/validators.md` |
 | What does a click, a drag or «Move» on a phone write into the note? | `references/editing.md` |
 | The team has old kanban-plugin boards with card lines. How do they move over? | `references/migration.md` |

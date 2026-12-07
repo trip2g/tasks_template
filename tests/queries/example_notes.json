@@ -17,6 +17,7 @@
     "In progress",
     "Done"
    ],
+   "points": false,
    "free": true
   }
  },
@@ -114,11 +115,14 @@
    "type": "task",
    "project": "Newsletter",
    "status": "Planned",
+   "points": 5,
    "owner": "Sam",
    "due": "2026-12-01",
    "disposition": "active",
    "free": true,
-   "points": 5
+   "task_tags": [
+    "[[Content]]"
+   ]
   }
  },
  {
@@ -132,11 +136,14 @@
    "type": "task",
    "project": "Website",
    "status": "Done",
+   "points": 1,
    "owner": "Leo",
    "done": "2026-10-02",
    "disposition": "completed",
    "free": true,
-   "points": 1
+   "task_tags": [
+    "[[Design]]"
+   ]
   }
  },
  {
@@ -167,11 +174,15 @@
    "type": "task",
    "project": "Website",
    "status": "In progress",
+   "points": 3,
    "owner": "Maya",
    "due": "2026-11-28",
    "disposition": "active",
    "free": true,
-   "points": 3
+   "task_tags": [
+    "[[Content]]",
+    "[[Design]]"
+   ]
   }
  },
  {
@@ -185,10 +196,13 @@
    "type": "task",
    "project": "Website",
    "status": "Planned",
+   "points": 2,
    "due": "2026-11-21",
    "disposition": "active",
    "free": true,
-   "points": 2
+   "task_tags": [
+    "[[Bug]]"
+   ]
   }
  },
  {
@@ -219,12 +233,12 @@
    "type": "task",
    "project": "Website",
    "status": "Done",
+   "points": 2,
    "owner": "Maya",
    "due": "2026-11-18",
    "done": "2026-11-19",
    "disposition": "completed",
-   "free": true,
-   "points": 2
+   "free": true
   }
  },
  {
@@ -238,12 +252,15 @@
    "type": "task",
    "project": "Website",
    "status": "Blocked",
+   "points": 1,
    "owner": "Leo",
    "due": "2026-11-20",
    "blocked": "waiting for the photographer's final files",
    "disposition": "active",
    "free": true,
-   "points": 1
+   "task_tags": [
+    "[[Design]]"
+   ]
   }
  },
  {
@@ -264,6 +281,42 @@
     "In progress",
     "Done"
    ],
+   "free": true
+  }
+ },
+ {
+  "path": "task_tags/Bug.md",
+  "path_id": 17,
+  "version_id": 17,
+  "title": "Bug",
+  "permalink": "/task_tags/bug",
+  "meta": {
+   "type": "task-tag",
+   "color": "red",
+   "free": true
+  }
+ },
+ {
+  "path": "task_tags/Content.md",
+  "path_id": 18,
+  "version_id": 18,
+  "title": "Content",
+  "permalink": "/task_tags/content",
+  "meta": {
+   "type": "task-tag",
+   "color": "blue",
+   "free": true
+  }
+ },
+ {
+  "path": "task_tags/Design.md",
+  "path_id": 19,
+  "version_id": 19,
+  "title": "Design",
+  "permalink": "/task_tags/design",
+  "meta": {
+   "type": "task-tag",
+   "color": "purple",
    "free": true
   }
  }

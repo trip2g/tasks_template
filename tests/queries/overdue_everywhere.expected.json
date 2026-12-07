@@ -7,6 +7,26 @@
       "Done"
    ],
    "done_column": "Done",
+   "tags": [
+      {
+         "color": "red",
+         "name": "Bug",
+         "path": "task_tags/Bug.md",
+         "permalink": "/task_tags/bug"
+      },
+      {
+         "color": "blue",
+         "name": "Content",
+         "path": "task_tags/Content.md",
+         "permalink": "/task_tags/content"
+      },
+      {
+         "color": "purple",
+         "name": "Design",
+         "path": "task_tags/Design.md",
+         "permalink": "/task_tags/design"
+      }
+   ],
    "tasks": [
       {
          "blocked": "",
@@ -25,6 +45,9 @@
          "permalink": "/tasks/website/fix_the_contact_form_on_mobile",
          "project": "Website",
          "status": "Planned",
+         "tags": [
+            "Bug"
+         ],
          "title": "Fix the contact form on mobile"
       },
       {
@@ -44,6 +67,9 @@
          "permalink": "/tasks/website/replace_the_hero_photo",
          "project": "Website",
          "status": "Blocked",
+         "tags": [
+            "Design"
+         ],
          "title": "Replace the hero photo"
       }
    ],

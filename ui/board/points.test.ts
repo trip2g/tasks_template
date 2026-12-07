@@ -12,6 +12,13 @@ namespace $ {
 	})
 
 	$mol_test({
+		'done keeps the newest few in view and folds the rest'() {
+			const cards = [{ d: '2026-11-20' }, { d: '2026-11-28' }, { d: '' }, { d: '2026-11-25' }, { d: '2026-10-01' }]
+			const split = $trip2gtasks_board_done_split(cards, card => card.d, '2026-11-30', 14, 2)
+			$mol_assert_equal(split.recent.map(card => card.d), ['2026-11-28', '2026-11-25'])
+			$mol_assert_equal(split.older.map(card => card.d), ['2026-11-20', '', '2026-10-01'])
+		},
+
 		'points are on unless the board sets them to null or false'() {
 			$mol_assert_equal($trip2gtasks_board_points_enabled({}), true)
 			$mol_assert_equal($trip2gtasks_board_points_enabled({ points: [1, 2, 4] }), true)
@@ -47,16 +54,17 @@ namespace $ {
 			$mol_assert_equal(result.iterations.slice(-2), [{ start: '2026-11-16', points: 0 }, { start: '2026-11-23', points: 5 }])
 		},
 
-		'velocity is the floor of the average over the last complete iterations'() {
+		'velocity is the average over the last complete iterations, to two decimals'() {
 			const result = report([done('2026-11-24', '5'), done('2026-11-17', '3'), done('2026-11-10', '1'), done('2026-11-03', '8')])
 			$mol_assert_equal(result.velocity, 3)
+			$mol_assert_equal(report([done('2026-11-24', '5')]).velocity, 1.67)
 			$mol_assert_equal(result.iterations.length, 8)
 		},
 
 		'unestimated done tasks are counted apart, open and undated ones not at all'() {
 			const result = report([done('2026-11-24', ''), done('2026-11-24', '2'), done('2026-11-24', '8', 'Planned'), done('', '5')])
 			$mol_assert_equal(result.unestimated, 1)
-			$mol_assert_equal(result.velocity, 0)
+			$mol_assert_equal(result.velocity, 0.67)
 		},
 
 		'a two-week iteration and a one-iteration window'() {

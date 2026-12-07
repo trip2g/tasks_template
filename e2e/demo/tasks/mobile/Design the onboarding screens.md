@@ -8,6 +8,7 @@ owner: "Elena"
 disposition: completed
 done: 2026-10-04
 free: true
+task_tags: ["[[Design]]"]
 ---
 # Design the onboarding screens
 

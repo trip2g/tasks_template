@@ -5,7 +5,37 @@
 - `tasks.py list` pulls and prints the tasks as they are now; the skill reads
   every status and report through it in the same turn, so a card moved on the
   website a minute ago is in the agent's answer.
-
+- The done column keeps at most `tasks_done_limit` cards in view, the
+  newest by `done` (5 unless the board says otherwise); the rest fold under
+  «Done earlier» with the old ones. A busy week no longer stretches the
+  column down the page.
+- Velocity is shown to two decimals (`1.67`), not rounded down to `1`.
+- A text field of the edit window selects its text when the keyboard
+  focuses it, so typing replaces the value; before, Tab put the caret at
+  the start and a typed date was glued to the old one
+  (`2027-03-052027-03-01`), which silently stopped the card being overdue.
+- The header metric for cards with a reason in `blocked` reads «Has a
+  blocker»; it read «Blocked» and disagreed with the Blocked column, which
+  counts the status.
+- The page of all boards no longer counts cancelled tasks in its columns,
+  so its numbers match the board, which hides them.
+- Editing from the task window hides that window until the edit window
+  closes, instead of stacking the two; the edit window's heading follows
+  the title as it is typed.
+- The edit window's Cancel and Save stay in view at the bottom of a long
+  form.
+- A tag or owner filter is a step in the browser history: Back returns to
+  the previous filter instead of leaving the board.
+- Tags, as in Kaiten. A tag is a note with `type: task-tag` (by convention
+  in `task_tags/`), an optional `color` and a text saying what it means. A
+  task links them in `task_tags: ["[[Design]]"]`. Cards show them as chips;
+  a click on a chip or the tag list in the header filters the board, puts
+  `?tag=` in the address and shows the tag's text above the columns, with a
+  pencil that edits it in place. The
+  edit window has a checkbox per tag and «New tag», which creates the note.
+  The agent skill tags tasks and creates tag notes with a description
+  (`tasks.py tag`, `tasks.py tags`); the task validator warns about a
+  `task_tags` entry that is not a link.
 - A board can switch points off: `points: false` or `points: null` hides the
   bars on its cards, the sums in its column heads and the velocity in its
   header. The board validator accepts both, and the agent skill refuses

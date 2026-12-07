@@ -99,6 +99,7 @@ tasks_filter:
 | `tasks_filter` | `{}` (all tasks) | frontmatter key → value; a list of values means any of them: `owner: [Leo, Sam]` |
 | `tasks_columns` | `[Inbox, Planned, In progress, Blocked, Done]` | the columns, left to right; **the last one is the done column** |
 | `tasks_done_days` | `14` | done cards older than this many days (by `done`, else `due`; undated ones too) fold under «Done earlier» |
+| `tasks_done_limit` | `5` | at most this many of the newest done cards stay in view; the rest fold under «Done earlier» too |
 | `tasks_query` | `"[[tasks_board]]"` | the note query that picks the cards |
 | `done` | the last column | statuses that count as finished, e.g. `[Done, Dropped]` |
 | `metrics` | Active, Overdue, Blocked | the counts above the columns, see Metrics below |
@@ -154,8 +155,8 @@ in its frontmatter. The board's `points` lists the values a card may take,
   removes the key.
 - **A column head** shows the sum of the points of its cards.
 - **Velocity** sits beside the owner list: the points of the tasks finished
-  in the last `velocity_iterations` complete iterations, averaged and rounded
-  down. The iteration in progress does not count. A click opens the last
+  in the last `velocity_iterations` complete iterations, averaged to two
+  decimals. The iteration in progress does not count. A click opens the last
   eight iterations as bars, the average as a line across them, and how many
   tasks were finished without points: they count as zero, so a velocity is
   only as good as the estimates.
@@ -168,6 +169,36 @@ owner filter and the search, like the metrics.
 A board that does not estimate sets `points: false` (or `points: null`): its
 cards show no bars, its columns no sums, and its header no velocity. An
 absent `points` keeps the default list.
+
+### Tags
+
+A tag is a note with `type: task-tag`, by convention in `task_tags/`:
+
+```yaml
+---
+type: task-tag
+color: purple
+---
+Visual work: layouts, photos, fonts. A designer looks at it before it ships.
+```
+
+A task links its tags in `task_tags` (not `tags`, which Obsidian reads as
+hashtags): `task_tags: ["[[Design]]", "[[Bug]]"]`. Renaming the tag note in
+Obsidian updates the links.
+
+- **A card** shows each tag as a chip in the tag's `color` (red, orange,
+  yellow, green, teal, blue, cyan, purple, pink, gray); a tag without one
+  gets a colour from its name.
+- **A click on a chip**, or the tag list in the header, shows only the cards
+  with that tag and writes `?tag=<name>` into the address. The tag note's
+  text shows above the columns; the pencil beside it edits that text in
+  place, so the meaning of a tag is written where it is used.
+- **The edit window** lists every tag as a checkbox; «New tag» adds one, and
+  saving creates its note beside the other tag notes.
+
+The board query returns the names a card links (`tags`) and every tag note
+(`tags` at the top), so a board with its own query gets tags by returning
+the same two fields.
 
 ### One person's tasks
 

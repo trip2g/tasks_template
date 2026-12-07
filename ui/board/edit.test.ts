@@ -1,8 +1,24 @@
 namespace $ {
 
-	const before: $trip2gtasks_board_facts = { title: 'Ship it', status: 'Planned', owners: ['Leo'], due: '2026-12-01', blocked: '', priority: '' }
+	const before: $trip2gtasks_board_facts = { title: 'Ship it', status: 'Planned', owners: ['Leo'], tags: [], due: '2026-12-01', blocked: '', priority: '' }
 
 	$mol_test({
+		'tags are written as links, and an emptied list removes the key'() {
+			$mol_assert_equal($trip2gtasks_board_edit_meta(before, { ...before, tags: ['Design', 'Bug'] }, 'Done', 'x').set, { task_tags: ['[[Design]]', '[[Bug]]'] })
+			$mol_assert_equal($trip2gtasks_board_edit_meta({ ...before, tags: ['Design'] }, { ...before, tags: [] }, 'Done', 'x').unset, ['task_tags'])
+		},
+		'a tag name is checked, coloured and placed beside the other tags'() {
+			$mol_assert_ok($trip2gtasks_board_tag_name_ok('Design'))
+			$mol_assert_not($trip2gtasks_board_tag_name_ok('a/b'))
+			$mol_assert_not($trip2gtasks_board_tag_name_ok('[[x]]'))
+			$mol_assert_not($trip2gtasks_board_tag_name_ok('  '))
+			$mol_assert_equal($trip2gtasks_board_tag_hue('Design', 'red', 8), 3)
+			$mol_assert_equal($trip2gtasks_board_tag_hue('Design', '', 8), $trip2gtasks_board_owner_hue('Design', 8))
+			$mol_assert_equal($trip2gtasks_board_tag_folder(['work/task_tags/Bug.md']), 'work/task_tags')
+			$mol_assert_equal($trip2gtasks_board_tag_folder([]), 'task_tags')
+			$mol_assert_equal($trip2gtasks_board_tag_note('task_tags', 'Design ').path, 'task_tags/Design.md')
+		},
+
 
 		'an untouched draft changes nothing'() {
 			$mol_assert_ok($trip2gtasks_board_edit_empty($trip2gtasks_board_edit_meta(before, { ...before }, 'Done', '2026-11-28')))
