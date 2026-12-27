@@ -70,6 +70,8 @@ disposition: active
 | `owner` | who does it; absent shows «No owner» |
 | `due` | `YYYY-MM-DD`; any other text is shown as is and is never overdue |
 | `project` | what the example boards filter by; any field can be filtered on |
+| `task_id` | optional unique ID for other tasks to reference |
+| `depends_on` | one prerequisite ID or a list of IDs |
 | `blocked` | why the task cannot move; shown on the card in any column |
 | `disposition` | `active` (default), `paused` (marked on the card), `cancelled` (hidden, counted), `completed` |
 | `done` | `YYYY-MM-DD` the task was finished; decides when it folds away and which iteration of the velocity it counts in |
@@ -131,6 +133,29 @@ the same query serves every board.
 
 A task whose status is not one of the board's columns is not hidden: it shows
 in an extra column, «Not a column of this board», and cannot be dropped into.
+
+### Dependency map
+
+Choose **Dependency map** or open the board with `?view=map`. Give the draft
+note `task_id: draft` and the review note `depends_on: [draft]` to see
+**Draft → Review**. The board derives the reverse links. Each task appears once.
+Completed cards gravitate left and open cards right, with linked neighbours
+pulling them closer. The arrowhead always points to the dependent, even in a
+cycle or when the prerequisite is on the right. Changing status keeps the
+vertical order stable. Click a card or press Enter or Space to open it.
+
+Search, owner and tag filters include the immediate neighbours of matches
+from the same board query, including older finished tasks. As in the columns,
+`disposition: cancelled` hides a task. Column names alone do not cancel tasks.
+
+Waiting lists show unfinished direct prerequisites, using the board's done
+statuses and completed disposition. Cycles are marked. Missing, cancelled,
+out-of-board and ambiguous IDs are unresolved. The map never changes status,
+the written `blocked` reason or metrics. Tasks without links still appear.
+
+When upgrading, install `queries/tasks_board.md` before `tasks.js`. The old
+bundle ignores the extra fields. With an older or custom query that omits
+them the new bundle shows standalone tasks. No layout or note migration is needed.
 
 ### Metrics
 

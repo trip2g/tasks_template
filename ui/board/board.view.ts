@@ -14,6 +14,8 @@ namespace $.$$ {
 		due_date: boolean
 		overdue: boolean
 		blocked: string
+		task_id?: string
+		depends_on?: string[] | string
 		disposition: string
 		done: string
 		flags?: Record<string, boolean>
@@ -180,6 +182,155 @@ namespace $.$$ {
 			return this.board_error() ? 'bad' : this.notice()?.tone ?? 'bad'
 		}
 
+		map_active() {
+			return $trip2gtasks_board_param_from(this.location_search(), 'view') === 'map'
+		}
+
+		override map_toggle() {
+			this.route('view', this.map_active() ? '' : 'map')
+			return null
+		}
+
+		override map_caption() {
+			return this.map_active() ? this.columns_label() : this.map_label()
+		}
+
+		@$mol_mem
+		dependencies() {
+			return $trip2gtasks_board_dependencies(this.cards().filter(card => card.disposition !== 'cancelled'), this.finished())
+		}
+
+		override map_rows() {
+			return [this.Map_help(), this.Map_canvas()]
+		}
+
+		@$mol_mem
+		map_paths() {
+			const graph = this.dependencies()
+			const included = new Set<string>()
+			for (const { path } of this.visible()) {
+				const node = graph.get(path)!
+				included.add(path)
+				for (const neighbour of [...node.before, ...node.after]) included.add(neighbour)
+			}
+			return [...graph.keys()].filter(path => included.has(path))
+		}
+
+		override map_content() {
+			return [this.Map_edges(), ...this.map_paths().map(path => this.Map_node(path))]
+		}
+
+		@$mol_mem
+		connections() {
+			const paths = this.map_paths()
+			const indices = new Map(paths.map((path, index) => [path, index]))
+			const lanes = [new Array<number>(), new Array<number>()]
+			return paths.flatMap((from, index) => this.dependencies().get(from)!.after
+				.filter(to => indices.has(to))
+				.map(to => {
+					const target = indices.get(to)!
+					const adjacent = target === index + 1
+					const side = lanes[Number(index >= target)]
+					let lane = 0
+					if (!adjacent) {
+						while (side[lane] >= Math.min(index, target)) lane++
+						side[lane] = Math.max(index, target)
+					}
+					return { from, to, adjacent, lane }
+				}))
+		}
+
+		override map_edges() {
+			return this.connections().map((_, index) => this.Map_edge(index))
+		}
+
+		override edge_from(index: number) {
+			return this.connections()[index].from
+		}
+
+		override edge_to(index: number) {
+			return this.connections()[index].to
+		}
+
+		override edge_geometry(index: number) {
+			const { from, to, adjacent, lane } = this.connections()[index]
+			const canvas = this.Map_canvas().view_rect()
+			const source = this.Map_node(from).view_rect()
+			const target = this.Map_node(to).view_rect()
+			if (!canvas || !source || !target) return ''
+			const start = source.top - canvas.top + source.height / 2
+			const end = target.top - canvas.top + target.height / 2
+			if (adjacent) {
+				const x = source.left - canvas.left + source.width / 2
+				const y = source.bottom - canvas.top
+				const tx = target.left - canvas.left + target.width / 2
+				const ty = target.top - canvas.top - 3
+				const mid = (y + ty) / 2
+				return `M${x} ${y} V${mid - 6} Q${x} ${mid} ${(x + tx) / 2} ${mid} T${tx} ${mid + 6} V${ty} m-5 -6 l5 6 5 -6`
+			}
+			const right = start >= end
+			const sign = right ? 1 : -1
+			const x = (right ? source.right : source.left) - canvas.left
+			const tx = (right ? target.right : target.left) - canvas.left + sign * 3
+			const inset = 4 + 12 / (1 + lane / 2)
+			const rail = right ? canvas.width - inset : inset
+			const offset = from === to ? 14 : 0
+			return `M${x} ${start - offset} H${rail} V${end + offset} H${tx} m${sign * 6} -5 l${-sign * 6} 5 ${sign * 6} 5`
+		}
+
+		override node_left(path: string) {
+			return this.dependencies().get(path)!.x * 100 + '%'
+		}
+
+		override node_shift(path: string) {
+			return 'translateX(-' + this.node_left(path) + ')'
+		}
+
+		override node_key(path: string, event?: KeyboardEvent) {
+			if (event && (event.key === 'Enter' || event.key === ' ')) {
+				event.preventDefault()
+				if (!event.repeat) this.node_open(path, event)
+			}
+			return null
+		}
+
+		override node_open(path: string, event?: Event) {
+			return this.card_open(path, event)
+		}
+
+		override node_label(path: string) {
+			const node = this.dependencies().get(path)!
+			const sources = node.before.map(source => this.node_title(source)).join(', ')
+			const targets = node.after.map(target => this.node_title(target)).join(', ')
+			return [[sources, this.node_title(path), targets].filter(Boolean).join(' → '), this.node_status(path), this.node_warning(path)].filter(Boolean).join('. ')
+		}
+
+		override node_title(path: string) {
+			const card = this.card(path)
+			return card.title || card.path
+		}
+
+		override node_status(path: string) {
+			return this.card(path).status || this.no_status_label()
+		}
+
+		override node_state(path: string) {
+			if (this.dependencies().get(path)!.done) return 'done'
+			return this.node_warning(path) ? 'waiting' : 'active'
+		}
+
+		override node_warning(path: string) {
+			const graph = this.dependencies()
+			const node = graph.get(path)!
+			const waiting = [...node.before].filter(source => !graph.get(source)!.done)
+			return [
+				this.card(path).blocked,
+				node.cycle && this.cycle_label(),
+				!node.done && waiting.length && this.waiting_label() + ' · ' + waiting.map(source => this.card(source).title || source).join(', '),
+				node.unknown.size && this.unknown_label() + ' · ' + [...node.unknown].join(', '),
+			].filter(Boolean).join(' · ')
+		}
+
 		override board_body() {
 			if (this.board_error()) return [this.Problem()]
 
@@ -188,8 +339,7 @@ namespace $.$$ {
 				...this.tag_known(this.tag_filter()) ? [this.Tag_about()] : [],
 				...this.notice() ? [this.Problem()] : [],
 				...this.editable() ? [] : [this.Signin()],
-				this.Swipe_hint(),
-				this.Columns(),
+				...this.map_active() ? [this.Map_panel()] : [this.Swipe_hint(), this.Columns()],
 				...this.cancelled_count() ? [this.Cancelled()] : [],
 
 			]
@@ -419,7 +569,7 @@ namespace $.$$ {
 		}
 
 		override metric_views() {
-			return this.metrics().map((_, index) => this.Metric(index))
+			return [this.Map_toggle(), ...this.metrics().map((_, index) => this.Metric(index))]
 		}
 
 		metric_label(flag: string) {
@@ -918,8 +1068,12 @@ namespace $.$$ {
 		history_watch() {
 			new this.$.$mol_after_tick(() => this.editor_follow())
 			return $trip2gtasks_env_on_history(() => {
+				const previous = this.task_opened()
 				const search = $trip2gtasks_env_search()
 				this.location_search(search)
+				if (previous && !this.task_opened() && this.map_active() && this.map_paths().includes(previous)) {
+					new this.$.$mol_after_frame(() => (this.Map_node(previous).dom_node() as HTMLElement).focus())
+				}
 				this.owner_value($trip2gtasks_board_owner_from(search))
 				this.tag_value($trip2gtasks_board_param_from(search, 'tag'))
 				this.editor_follow()

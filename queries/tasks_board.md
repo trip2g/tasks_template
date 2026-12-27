@@ -69,6 +69,8 @@ local card(n) =
   local status = field(n, 'status');
   local due = field(n, 'due');
   {
+    [if field(n, 'task_id') != '' then 'task_id']: field(n, 'task_id'),
+    [if std.get(n.meta, 'depends_on', null) != null then 'depends_on']: values(n.meta.depends_on),
     path: n.path,
     title: n.title,
     permalink: n.permalink,

@@ -1,0 +1,6 @@
+[
+  {"path":"Draft.md","path_id":1,"title":"Draft","permalink":"/draft","meta":{"type":"task","task_id":1,"status":"Done"}},
+  {"path":"Review.md","path_id":2,"title":"Review","permalink":"/review","meta":{"type":"task","task_id":"review","status":"In progress","depends_on":1}},
+  {"path":"Publish.md","path_id":3,"title":"Publish","permalink":"/publish","meta":{"type":"task","status":"Planned","depends_on":["review","missing"],"blocked":"Awaiting approval"}},
+  {"path":"Archive.md","path_id":4,"title":"Archive","permalink":"/archive","meta":{"type":"task","status":"Inbox"}}
+]
