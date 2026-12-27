@@ -410,19 +410,29 @@ $trip2gtasks_board $mol_book2
 	Map_panel $mol_view
 		sub <= map_rows /
 	Map_help $mol_view
-		sub / <= map_hint @ \Prerequisites → Task → Dependents
-	Map_row* $mol_view
-		sub /
-			<= Sources* $mol_view
-				sub <= source_nodes* /
-			<= Target* $mol_view
-				sub <= target_node* /
-			<= Destinations* $mol_view
-				sub <= destination_nodes* /
+		sub / <= map_hint @ \Prerequisite → Dependent
+	Map_canvas $mol_view
+		sub <= map_content /
+	Map_edges $mol_svg
+		sub <= map_edges /
+		attr *
+			aria-hidden \true
+	Map_edge* $mol_svg_path
+		geometry <= edge_geometry* \
+		attr *
+			^
+			data-from <= edge_from* \
+			data-to <= edge_to* \
 	Map_node* $mol_button_minor
+		style *
+			^
+			left <= node_left* \
+			transform <= node_shift* \
+		key_press? <=> node_key*? null
 		click? <=> node_open*? null
 		attr *
 			^
+			aria-label <= node_label* \
 			data-state <= node_state* \
 		sub /
 			<= Node_status* $mol_view

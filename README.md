@@ -138,11 +138,15 @@ in an extra column, «Not a column of this board», and cannot be dropped into.
 
 Choose **Dependency map** or open the board with `?view=map`. Give the draft
 note `task_id: draft` and the review note `depends_on: [draft]` to see
-**Draft → Review**. The board derives the reverse links. Each matching task
-has one row, with its prerequisites on the left and dependents on the right
-(above and below on phones). Click any node to open the existing task window.
-Search, owner and tag filters narrow the middle column. Neighbours come from
-the same board query, including older finished tasks. Cancelled tasks are hidden.
+**Draft → Review**. The board derives the reverse links. Each task appears once.
+Completed cards gravitate left and open cards right, with linked neighbours
+pulling them closer. The arrowhead always points to the dependent, even in a
+cycle or when the prerequisite is on the right. Changing status keeps the
+vertical order stable. Click a card or press Enter or Space to open it.
+
+Search, owner and tag filters include the immediate neighbours of matches
+from the same board query, including older finished tasks. As in the columns,
+`disposition: cancelled` hides a task. Column names alone do not cancel tasks.
 
 Waiting lists show unfinished direct prerequisites, using the board's done
 statuses and completed disposition. Cycles are marked. Missing, cancelled,

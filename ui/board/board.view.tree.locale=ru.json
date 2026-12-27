@@ -1,7 +1,7 @@
 {
 	"$trip2gtasks_board_map_label": "Карта зависимостей",
 	"$trip2gtasks_board_columns_label": "Колонки",
-	"$trip2gtasks_board_map_hint": "Предшественники → Задача → Зависимые задачи",
+	"$trip2gtasks_board_map_hint": "Предшественник → Зависимая задача",
 	"$trip2gtasks_board_waiting_label": "Ждёт",
 	"$trip2gtasks_board_unknown_label": "Не удалось определить",
 	"$trip2gtasks_board_cycle_label": "Цикл зависимостей",
