@@ -1,0 +1,115 @@
+{
+   "columns": [
+      "Inbox",
+      "Planned",
+      "In progress",
+      "Blocked",
+      "Done"
+   ],
+   "done_column": "Done",
+   "tags": [ ],
+   "tasks": [
+      {
+         "blocked": "",
+         "disposition": "active",
+         "done": "",
+         "due": "",
+         "due_date": false,
+         "flags": {
+            "active": false,
+            "blocked": false,
+            "overdue": false
+         },
+         "order": null,
+         "overdue": false,
+         "owner": "",
+         "path": "Draft.md",
+         "path_id": 1,
+         "permalink": "/draft",
+         "points": "",
+         "project": "",
+         "status": "Done",
+         "tags": [ ],
+         "task_id": "1",
+         "title": "Draft"
+      },
+      {
+         "blocked": "",
+         "depends_on": [
+            "1"
+         ],
+         "disposition": "active",
+         "done": "",
+         "due": "",
+         "due_date": false,
+         "flags": {
+            "active": true,
+            "blocked": false,
+            "overdue": false
+         },
+         "order": null,
+         "overdue": false,
+         "owner": "",
+         "path": "Review.md",
+         "path_id": 2,
+         "permalink": "/review",
+         "points": "",
+         "project": "",
+         "status": "In progress",
+         "tags": [ ],
+         "task_id": "review",
+         "title": "Review"
+      },
+      {
+         "blocked": "Awaiting approval",
+         "depends_on": [
+            "review",
+            "missing"
+         ],
+         "disposition": "active",
+         "done": "",
+         "due": "",
+         "due_date": false,
+         "flags": {
+            "active": true,
+            "blocked": true,
+            "overdue": false
+         },
+         "order": null,
+         "overdue": false,
+         "owner": "",
+         "path": "Publish.md",
+         "path_id": 3,
+         "permalink": "/publish",
+         "points": "",
+         "project": "",
+         "status": "Planned",
+         "tags": [ ],
+         "title": "Publish"
+      },
+      {
+         "blocked": "",
+         "disposition": "active",
+         "done": "",
+         "due": "",
+         "due_date": false,
+         "flags": {
+            "active": true,
+            "blocked": false,
+            "overdue": false
+         },
+         "order": null,
+         "overdue": false,
+         "owner": "",
+         "path": "Archive.md",
+         "path_id": 4,
+         "permalink": "/archive",
+         "points": "",
+         "project": "",
+         "status": "Inbox",
+         "tags": [ ],
+         "title": "Archive"
+      }
+   ],
+   "today": "2026-01-01"
+}

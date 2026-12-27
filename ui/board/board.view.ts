@@ -14,6 +14,8 @@ namespace $.$$ {
 		due_date: boolean
 		overdue: boolean
 		blocked: string
+		task_id?: string
+		depends_on?: string[] | string
 		disposition: string
 		done: string
 		flags?: Record<string, boolean>
@@ -180,6 +182,73 @@ namespace $.$$ {
 			return this.board_error() ? 'bad' : this.notice()?.tone ?? 'bad'
 		}
 
+		map_active() {
+			return $trip2gtasks_board_param_from(this.location_search(), 'view') === 'map'
+		}
+
+		override map_toggle() {
+			this.route('view', this.map_active() ? '' : 'map')
+			return null
+		}
+
+		override map_caption() {
+			return this.map_active() ? this.columns_label() : this.map_label()
+		}
+
+		@$mol_mem
+		dependencies() {
+			return $trip2gtasks_board_dependencies(this.cards().filter(card => card.disposition !== 'cancelled'), this.finished())
+		}
+
+		override map_rows() {
+			return [this.Map_help(), ...this.visible().map(card => this.Map_row(card.path))]
+		}
+
+		override source_nodes(path: string) {
+			const sources = [...this.dependencies().get(path)!.before]
+			return sources.map(source => this.Map_node(JSON.stringify([source, path, 'before'])))
+		}
+
+		override target_node(path: string) {
+			return [this.Map_node(JSON.stringify([path]))]
+		}
+
+		override destination_nodes(path: string) {
+			const targets = [...this.dependencies().get(path)!.after]
+			return targets.map(target => this.Map_node(JSON.stringify([target, path, 'after'])))
+		}
+
+		override node_open(key: string, event?: Event) {
+			return this.card_open(JSON.parse(key)[0], event)
+		}
+
+		override node_title(key: string) {
+			const card = this.card(JSON.parse(key)[0])
+			return card.title || card.path
+		}
+
+		override node_status(key: string) {
+			return this.card(JSON.parse(key)[0]).status || this.no_status_label()
+		}
+
+		override node_state(key: string) {
+			if (this.dependencies().get(JSON.parse(key)[0])!.done) return 'done'
+			return this.node_warning(key) ? 'waiting' : 'active'
+		}
+
+		override node_warning(key: string) {
+			const path = JSON.parse(key)[0]
+			const graph = this.dependencies()
+			const node = graph.get(path)!
+			const waiting = [...node.before].filter(source => !graph.get(source)!.done)
+			return [
+				this.card(path).blocked,
+				node.cycle && this.cycle_label(),
+				!node.done && waiting.length && this.waiting_label() + ' · ' + waiting.map(source => this.card(source).title || source).join(', '),
+				node.unknown.size && this.unknown_label() + ' · ' + [...node.unknown].join(', '),
+			].filter(Boolean).join(' · ')
+		}
+
 		override board_body() {
 			if (this.board_error()) return [this.Problem()]
 
@@ -188,8 +257,7 @@ namespace $.$$ {
 				...this.tag_known(this.tag_filter()) ? [this.Tag_about()] : [],
 				...this.notice() ? [this.Problem()] : [],
 				...this.editable() ? [] : [this.Signin()],
-				this.Swipe_hint(),
-				this.Columns(),
+				...this.map_active() ? [this.Map_panel()] : [this.Swipe_hint(), this.Columns()],
 				...this.cancelled_count() ? [this.Cancelled()] : [],
 
 			]
@@ -419,7 +487,7 @@ namespace $.$$ {
 		}
 
 		override metric_views() {
-			return this.metrics().map((_, index) => this.Metric(index))
+			return [this.Map_toggle(), ...this.metrics().map((_, index) => this.Metric(index))]
 		}
 
 		metric_label(flag: string) {

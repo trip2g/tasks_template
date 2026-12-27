@@ -404,3 +404,36 @@ $trip2gtasks_board $mol_book2
 	level_high_label @ \high
 	level_medium_label @ \medium
 	level_low_label @ \low
+	Map_toggle $mol_button_minor
+		click? <=> map_toggle? null
+		sub / <= map_caption \
+	Map_panel $mol_view
+		sub <= map_rows /
+	Map_help $mol_view
+		sub / <= map_hint @ \Prerequisites → Task → Dependents
+	Map_row* $mol_view
+		sub /
+			<= Sources* $mol_view
+				sub <= source_nodes* /
+			<= Target* $mol_view
+				sub <= target_node* /
+			<= Destinations* $mol_view
+				sub <= destination_nodes* /
+	Map_node* $mol_button_minor
+		click? <=> node_open*? null
+		attr *
+			^
+			data-state <= node_state* \
+		sub /
+			<= Node_status* $mol_view
+				sub / <= node_status* \
+			<= Node_title* $mol_view
+				sub / <= node_title* \
+			<= Node_warning* $mol_view
+				sub / <= node_warning* \
+	map_label @ \Dependency map
+	columns_label @ \Columns
+	waiting_label @ \Waiting for
+	unknown_label @ \Unresolved
+	cycle_label @ \Dependency cycle
+	no_status_label @ \No status

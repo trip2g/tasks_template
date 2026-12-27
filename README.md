@@ -70,6 +70,8 @@ disposition: active
 | `owner` | who does it; absent shows «No owner» |
 | `due` | `YYYY-MM-DD`; any other text is shown as is and is never overdue |
 | `project` | what the example boards filter by; any field can be filtered on |
+| `task_id` | optional unique ID for other tasks to reference |
+| `depends_on` | one prerequisite ID or a list of IDs |
 | `blocked` | why the task cannot move; shown on the card in any column |
 | `disposition` | `active` (default), `paused` (marked on the card), `cancelled` (hidden, counted), `completed` |
 | `done` | `YYYY-MM-DD` the task was finished; decides when it folds away and which iteration of the velocity it counts in |
@@ -131,6 +133,25 @@ the same query serves every board.
 
 A task whose status is not one of the board's columns is not hidden: it shows
 in an extra column, «Not a column of this board», and cannot be dropped into.
+
+### Dependency map
+
+Choose **Dependency map** or open the board with `?view=map`. Give the draft
+note `task_id: draft` and the review note `depends_on: [draft]` to see
+**Draft → Review**. The board derives the reverse links. Each matching task
+has one row, with its prerequisites on the left and dependents on the right
+(above and below on phones). Click any node to open the existing task window.
+Search, owner and tag filters narrow the middle column. Neighbours come from
+the same board query, including older finished tasks. Cancelled tasks are hidden.
+
+Waiting lists show unfinished direct prerequisites, using the board's done
+statuses and completed disposition. Cycles are marked. Missing, cancelled,
+out-of-board and ambiguous IDs are unresolved. The map never changes status,
+the written `blocked` reason or metrics. Tasks without links still appear.
+
+When upgrading, install `queries/tasks_board.md` before `tasks.js`. The old
+bundle ignores the extra fields. With an older or custom query that omits
+them the new bundle shows standalone tasks. No layout or note migration is needed.
 
 ### Metrics
 

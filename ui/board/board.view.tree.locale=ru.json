@@ -1,4 +1,11 @@
 {
+	"$trip2gtasks_board_map_label": "Карта зависимостей",
+	"$trip2gtasks_board_columns_label": "Колонки",
+	"$trip2gtasks_board_map_hint": "Предшественники → Задача → Зависимые задачи",
+	"$trip2gtasks_board_waiting_label": "Ждёт",
+	"$trip2gtasks_board_unknown_label": "Не удалось определить",
+	"$trip2gtasks_board_cycle_label": "Цикл зависимостей",
+	"$trip2gtasks_board_no_status_label": "Без статуса",
 	"$trip2gtasks_board_Owner_hint": "Владелец",
 	"$trip2gtasks_board_Search_hint": "Поиск по карточкам",
 	"$trip2gtasks_board_Signin_title": "Войдите, чтобы двигать карточки: кнопка входа – в правом верхнем углу.",
